@@ -128,7 +128,12 @@ const HeroSlider = () => {
   }, []);
 
   useEffect(() => {
-    setLoadedSlides((previous) => previous.includes(currentSlide) ? previous : [...previous, currentSlide]);
+    // Also mount the next slide's photo (hidden, lazy) so it is ready before the
+    // crossfade instead of fading in from a grey background.
+    const next = (currentSlide + 1) % slides.length;
+    setLoadedSlides((previous) => [currentSlide, next].every((index) => previous.includes(index))
+      ? previous
+      : [...new Set([...previous, currentSlide, next])]);
   }, [currentSlide]);
 
   const nextSlide = useCallback(() => {
