@@ -1,6 +1,18 @@
 import { useEffect, useState } from "react";
+import { contact } from "@/config/contact";
+import { useLocale } from "@/lib/locale";
 
 const WhatsAppButton = () => {
+  const locale = useLocale();
+  const copy = locale === "kk" ? {
+    message: "Сәлеметсіз бе! ARZU өнімдері туралы білгім келеді.",
+    label: "WhatsApp арқылы байланысу",
+    tooltip: "Бізге жазыңыз",
+  } : {
+    message: "Здравствуйте! Хотел(а) бы узнать о продукции Arzu.",
+    label: "Связаться через WhatsApp",
+    tooltip: "Напишите нам",
+  };
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -10,17 +22,18 @@ const WhatsAppButton = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const phone = "77769189723";
   const message = encodeURIComponent(
-    "Здравствуйте! Хотел(а) бы узнать о продукции Arzu."
+    copy.message
   );
 
   return (
     <a
-      href={`https://wa.me/${phone}?text=${message}`}
+      href={`${contact.whatsappHref}?text=${message}`}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Связаться через WhatsApp"
+      aria-label={copy.label}
+      aria-hidden={!isVisible}
+      tabIndex={isVisible ? 0 : -1}
       className={`fixed bottom-6 left-6 z-40 group transition-all duration-300 ${
         isVisible
           ? "opacity-100 translate-y-0"
@@ -39,7 +52,7 @@ const WhatsAppButton = () => {
         </svg>
       </span>
       <span className="absolute left-full ml-3 top-1/2 -translate-y-1/2 bg-foreground text-background text-sm font-medium px-3 py-1.5 rounded-lg whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-        Напишите нам
+        {copy.tooltip}
       </span>
     </a>
   );

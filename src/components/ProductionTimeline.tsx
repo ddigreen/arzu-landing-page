@@ -1,147 +1,145 @@
-import { useRef } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
-import { Wheat, Cog, FlaskConical, CheckCircle2, Award } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { motion, useMotionValueEvent, useReducedMotion, useScroll, useSpring, useTransform } from "framer-motion";
+import { Wheat, Cog, FlaskConical, CheckCircle2, PackageCheck, type LucideIcon } from "lucide-react";
+import { useLocale } from "@/lib/locale";
+import { useScrollAnimation } from "@/hooks/useScrollAnimation";
+import "./ProductionTimeline.css";
 
-const timelineSteps = [
-  {
-    icon: Wheat,
-    title: "Золотая пшеница",
-    description: "Только твёрдые сорта пшеницы из Северного Казахстана",
-    color: "primary",
+const timelineStepsByLocale = {
+  ru: [
+    { icon: Wheat, title: "Пшеничное сырьё", description: "Основа для жаймы, лапши и других макаронных изделий", animation: "wheat" },
+    { icon: Cog, title: "Производство", description: "Подготовка теста и формование изделий", animation: "gear" },
+    { icon: FlaskConical, title: "Контроль качества", description: "Внимание к продукту на этапах производства", animation: "quality" },
+    { icon: PackageCheck, title: "Упаковка", description: "Фасовки для семейного стола и профессиональной кухни", animation: "package" },
+  ],
+  kk: [
+    { icon: Wheat, title: "Бидай шикізаты", description: "Жайма, кеспе және басқа да макарон өнімдерінің негізі", animation: "wheat" },
+    { icon: Cog, title: "Өндіріс", description: "Қамыр дайындау және өнімдерге пішін беру", animation: "gear" },
+    { icon: FlaskConical, title: "Сапаны бақылау", description: "Өндіріс кезеңдерінде өнімге көңіл бөлу", animation: "quality" },
+    { icon: PackageCheck, title: "Қаптау", description: "Отбасылық дастархан мен кәсіби асүйге арналған қаптамалар", animation: "package" },
+  ],
+};
+
+const content = {
+  ru: {
+    eyebrow: "От поля до стола",
+    title: "Наш стандарт качества",
+    description: "От золотых полей до вашей кухни — каждый этап создан с заботой",
   },
-  {
-    icon: Cog,
-    title: "Швейцарские и итальянские технологии",
-    description: "Автоматизированные линии Bühler & Pavan",
-    color: "wheat-dark",
+  kk: {
+    eyebrow: "Алқаптан дастарханға дейін",
+    title: "Біздің сапа стандартымыз",
+    description: "Алтын алқаптан асүйіңізге дейін — әр кезеңде қамқорлық бар",
   },
-  {
-    icon: FlaskConical,
-    title: "Лабораторный контроль",
-    description: "Тройной контроль качества перед упаковкой",
-    color: "secondary",
-  },
-  {
-    icon: Award,
-    title: "Премиум качество",
-    description: "Сертифицированное качество на вашем столе",
-    color: "primary",
-  },
-];
+};
 
-const ProductionTimeline = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start 80%", "end 20%"],
-  });
+type ProductionStep = { icon: LucideIcon; title: string; description: string; animation: string };
 
-  const lineHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
-
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { staggerChildren: 0.3 } },
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, x: -50 },
-    visible: { opacity: 1, x: 0, transition: { duration: 0.6, ease: "easeOut" as const } },
-  };
+function ProductionStage({ step, index, active, complete, reduceMotion, stageRef }: {
+  step: ProductionStep;
+  index: number;
+  active: boolean;
+  complete: boolean;
+  reduceMotion: boolean;
+  stageRef: (element: HTMLLIElement | null) => void;
+}) {
+  const { ref, isVisible } = useScrollAnimation(.2);
+  const Icon = step.icon;
+  const isEven = index % 2 === 0;
 
   return (
-    <section className="section-padding bg-muted/30 overflow-hidden">
-      <div className="container-wide">
+    <li ref={stageRef} className={`arzu-production__stage${active ? " is-active" : ""}${complete ? " is-complete" : ""}${isVisible ? " is-revealed" : ""}`}>
+      <div className="arzu-production__node" aria-hidden="true">
+        <div className="arzu-production__node-core">
+          <Icon className={`arzu-production__icon arzu-production__icon--${step.animation}`} />
+        </div>
+      </div>
+
+      <div ref={ref} className="arzu-production__column">
         <motion.div
-          className="text-center mb-16"
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
+          initial={false}
+          animate={{ opacity: isVisible ? 1 : 0, x: isVisible || reduceMotion ? 0 : isEven ? -24 : 24 }}
+          transition={{ duration: reduceMotion ? 0 : .55, ease: [.22, .7, .2, 1] }}
         >
-          <span className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-4">
-            От поля до стола
-          </span>
-          <h2 className="font-display text-4xl md:text-5xl text-foreground mb-4">
-            Наш стандарт качества
-          </h2>
-          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            От золотых полей до вашей кухни — каждый этап создан с заботой
-          </p>
-        </motion.div>
-
-        <div ref={containerRef} className="relative max-w-3xl mx-auto">
-          <div className="absolute left-8 md:left-1/2 md:-translate-x-px top-0 bottom-0 w-0.5 bg-border">
-            <motion.div
-              className="absolute top-0 left-0 right-0 bg-gradient-to-b from-primary via-wheat to-primary origin-top"
-              style={{ height: lineHeight }}
-            />
-          </div>
-
-          <motion.div
-            className="relative space-y-16"
-            variants={containerVariants}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-100px" }}
-          >
-            {timelineSteps.map((step, index) => {
-              const Icon = step.icon;
-              const isEven = index % 2 === 0;
-
-              return (
-                <motion.div
-                  key={step.title}
-                  className={`relative flex items-center gap-8 ${
-                    isEven ? "md:flex-row" : "md:flex-row-reverse"
-                  }`}
-                  variants={itemVariants}
-                >
-                  <motion.div
-                    className="absolute left-8 md:left-1/2 -translate-x-1/2 z-10"
-                    whileInView={{ scale: [0, 1.2, 1] }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: index * 0.2 }}
-                  >
-                    <div className={`w-16 h-16 rounded-full bg-${step.color} flex items-center justify-center shadow-glow`}>
-                      <Icon className="w-8 h-8 text-primary-foreground" />
-                    </div>
-                    <motion.div
-                      className={`absolute inset-0 rounded-full bg-${step.color}/30`}
-                      animate={{ scale: [1, 1.5, 1], opacity: [0.5, 0, 0.5] }}
-                      transition={{ duration: 2, repeat: Infinity, repeatDelay: 1 }}
-                    />
-                  </motion.div>
-
-                  <div className={`w-full md:w-[calc(50%-4rem)] ${isEven ? "md:pr-8 pl-24 md:pl-0" : "md:pl-8 pl-24"}`}>
-                    <motion.div
-                      className="bg-card p-6 rounded-2xl shadow-medium hover:shadow-elevated transition-shadow duration-300"
-                      whileHover={{ y: -5 }}
-                    >
-                      <div className="flex items-center gap-3 mb-3">
-                        <span className="flex items-center justify-center w-8 h-8 rounded-full bg-primary/10 text-primary font-bold text-sm">
-                          {index + 1}
-                        </span>
-                        <h3 className="font-display text-xl text-foreground">{step.title}</h3>
-                      </div>
-                      <p className="text-muted-foreground">{step.description}</p>
-                    </motion.div>
-                  </div>
-                </motion.div>
-              );
-            })}
-          </motion.div>
-
-          <motion.div
-            className="absolute left-8 md:left-1/2 -translate-x-1/2 -bottom-8"
-            initial={{ opacity: 0, scale: 0 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 1 }}
-          >
-            <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center">
-              <CheckCircle2 className="w-5 h-5 text-primary-foreground" />
+          <article className="arzu-production__card" aria-current={active ? "step" : undefined}>
+            <div className="arzu-production__card-heading">
+              <span className="arzu-production__number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <h3 className="font-display text-xl text-foreground">{step.title}</h3>
             </div>
-          </motion.div>
+            <p className="text-muted-foreground">{step.description}</p>
+          </article>
+        </motion.div>
+      </div>
+    </li>
+  );
+}
+
+const ProductionTimeline = () => {
+  const reduceMotion = Boolean(useReducedMotion());
+  const locale = useLocale();
+  const copy = content[locale];
+  const timelineSteps = timelineStepsByLocale[locale];
+  const containerRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<HTMLDivElement>(null);
+  const stageRefs = useRef<Array<HTMLLIElement | null>>([]);
+  const thresholdsRef = useRef([.05, .35, .65, .95]);
+  const [activeStep, setActiveStep] = useState(-1);
+  const [isComplete, setIsComplete] = useState(false);
+  const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start 80%", "end 20%"] });
+  const lineProgress = useSpring(scrollYProgress, { stiffness: 160, damping: 32, restDelta: .001 });
+  const lineHeight = useTransform(lineProgress, [0, 1], ["0%", "100%"]);
+  const syncActiveStep = useCallback((value: number) => {
+    const nextStep = thresholdsRef.current.reduce((selected, threshold, index) => value >= threshold ? index : selected, -1);
+    setActiveStep((current) => current === nextStep ? current : nextStep);
+    setIsComplete(value >= .995);
+  }, []);
+
+  useMotionValueEvent(lineProgress, "change", syncActiveStep);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const measureStages = () => {
+      const lineLength = lineRef.current?.offsetHeight || container.offsetHeight;
+      if (!lineLength) return;
+      // The gold line and active card share each actual node's position, including
+      // changes caused by wrapping Russian/Kazakh copy or loading the display font.
+      thresholdsRef.current = stageRefs.current.map((stage) => stage ? (stage.offsetTop + stage.offsetHeight / 2) / lineLength : 1);
+      syncActiveStep(lineProgress.get());
+    };
+    measureStages();
+    if (typeof ResizeObserver !== "undefined") {
+      const observer = new ResizeObserver(measureStages);
+      observer.observe(container);
+      return () => observer.disconnect();
+    }
+    window.addEventListener("resize", measureStages);
+    return () => window.removeEventListener("resize", measureStages);
+  }, [lineProgress, syncActiveStep, locale]);
+
+  const currentStep = reduceMotion ? timelineSteps.length - 1 : activeStep;
+
+  return (
+    <section id="production" className="arzu-production section-padding bg-muted/30 overflow-hidden" aria-labelledby="production-title">
+      <div className="container-wide">
+        <div className="text-center mb-16">
+          <span className="inline-block px-4 py-2 bg-primary/10 text-primary rounded-full text-sm font-medium mb-4">{copy.eyebrow}</span>
+          <h2 id="production-title" className="font-display text-4xl md:text-5xl text-foreground mb-4">{copy.title}</h2>
+          <p className="text-muted-foreground text-lg max-w-2xl mx-auto">{copy.description}</p>
+        </div>
+
+        <div ref={containerRef} className="arzu-production__timeline relative max-w-3xl mx-auto">
+          <div ref={lineRef} className="arzu-production__line" aria-hidden="true">
+            <motion.div className="arzu-production__line-fill" style={{ height: reduceMotion ? "100%" : lineHeight }} />
+          </div>
+          <ol className="arzu-production__stages">
+            {timelineSteps.map((step, index) => (
+              <ProductionStage key={step.title} step={step} index={index} active={index === currentStep} complete={index < currentStep} reduceMotion={reduceMotion} stageRef={(element) => { stageRefs.current[index] = element; }} />
+            ))}
+          </ol>
+          <div className={`arzu-production__endpoint${isComplete || reduceMotion ? " is-complete" : ""}`} aria-hidden="true">
+            <div className="arzu-production__endpoint-core"><CheckCircle2 /></div>
+          </div>
         </div>
       </div>
     </section>

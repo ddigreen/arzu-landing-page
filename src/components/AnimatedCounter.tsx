@@ -7,11 +7,12 @@ interface Props {
 }
 
 const AnimatedCounter = ({ end, suffix = "", duration = 2000 }: Props) => {
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(end);
   const [hasAnimated, setHasAnimated] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && !hasAnimated) {

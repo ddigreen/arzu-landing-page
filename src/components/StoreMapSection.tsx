@@ -1,347 +1,218 @@
-import { useState } from "react";
-import { MapPin, Store, Users, Globe2 } from "lucide-react";
-import { useScrollAnimation } from "@/hooks/useScrollAnimation";
+import { useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight, X } from "lucide-react";
 import { COUNTRY_MAPS } from "@/data/countryMaps";
+import {
+  cities, countryFlags, countryNames, countryShort, countryNamesKk, countryShortKk,
+  cityNamesKk, totalCountries, totalPartners, totalOutlets, type CountryCode, type City,
+} from "@/data/store-network";
+import { contact } from "@/config/contact";
+import { useLocale } from "@/lib/locale";
+import "./StoreMapSection.css";
 
-type CountryCode = "KZ" | "UZ" | "KG" | "RU" | "DE";
-type Partner = { name: string; outlets: string };
-type City = {
-  id: number;
-  name: string;
-  country: CountryCode;
-  region?: string;
-  partners: Partner[];
-  totalOutlets: number;
+const copyByLocale = {
+  ru: {
+    eyebrow: "ARZU · География присутствия",
+    title: "От нашего дастархана — к вашему",
+    description: "Выберите страну и город — познакомьтесь с нашими партнёрами и уточните, где купить ARZU.",
+    country: "Страна", city: "Город или регион", partners: "Партнёры", network: "Точек в сети",
+    viewPartners: "Смотреть партнёров",
+    production: "Производство ARZU", presence: "Регион присутствия", partnerNetwork: "Партнёрская сеть",
+    coverage: "точек в партнёрских сетях", locations: "локаций", countries: "стран", partnerCount: "партнёров",
+    coverageTitle: "Точки партнёрских сетей",
+    buy: "Уточнить, где купить", phone: "Позвонить производителю", map: "Карта присутствия ARZU",
+    mapHint: "Нажмите на точку — откроется карточка города с партнёрами.",
+    popupEyebrow: "ARZU · Рядом с вами", closePopup: "Закрыть карточку города", backToMap: "Вернуться к карте",
+    availability: "Наличие продукции и адреса магазинов уточняйте у производителя.",
+    source: "По списку партнёров на 05.01.2026. Числа относятся к охвату партнёрских сетей.",
+    germany: "Данные относятся к сети партнёра в Германии, без привязки к адресу отдельного магазина.",
+  },
+  kk: {
+    eyebrow: "ARZU · Біздің географиямыз",
+    title: "Дастарханымыздан — дастарханыңызға",
+    description: "Ел мен қаланы таңдаңыз — серіктестерімізбен танысып, ARZU өнімдерін қайдан сатып алуға болатынын нақтылаңыз.",
+    country: "Ел", city: "Қала немесе өңір", partners: "Серіктестер", network: "Желідегі нүктелер",
+    viewPartners: "Серіктестерді көру",
+    production: "ARZU өндірісі", presence: "Өнім ұсынылатын өңір", partnerNetwork: "Серіктес желісі",
+    coverage: "серіктес желілеріндегі сауда нүктесі", locations: "локация", countries: "ел", partnerCount: "серіктес",
+    coverageTitle: "Серіктес желілерінің нүктелері",
+    buy: "Сату орнын нақтылау", phone: "Өндірушіге қоңырау шалу", map: "ARZU өнімдері ұсынылатын өңірлер картасы",
+    mapHint: "Нүктені басыңыз — қала мен серіктестер туралы ақпарат ашылады.",
+    popupEyebrow: "ARZU · Сізге жақын", closePopup: "Қала туралы ақпаратты жабу", backToMap: "Картаға оралу",
+    availability: "Өнімнің бар-жоғын және дүкен мекенжайларын өндірушіден нақтылаңыз.",
+    source: "05.01.2026 күнгі серіктестер тізімі бойынша. Сандар серіктес желілерінің қамту ауқымын көрсетеді.",
+    germany: "Деректер Германиядағы серіктес желісіне қатысты, жеке дүкеннің мекенжайын көрсетпейді.",
+  },
+} as const;
+
+const labels: Record<number, { x: number; y: number; side?: "left"; major?: boolean }> = {
+  1: { x: 12, y: -27, major: true }, 2: { x: -12, y: 12, side: "left" },
+  3: { x: -12, y: -27, side: "left" }, 4: { x: -12, y: -27, side: "left" },
+  5: { x: 12, y: -8, major: true }, 6: { x: 12, y: 7, major: true },
+  7: { x: 12, y: -26, major: true }, 8: { x: -12, y: 10, side: "left", major: true },
+  9: { x: 12, y: -8 }, 10: { x: -12, y: -27, side: "left" },
+  11: { x: -12, y: 7, side: "left" }, 12: { x: 12, y: -27 },
+  13: { x: 12, y: -27 }, 14: { x: -12, y: -27, side: "left" },
+  15: { x: 12, y: 9 }, 16: { x: -12, y: -27, side: "left" }, 17: { x: 12, y: 9 },
 };
 
-// Source: Список контрагентов на 05.01.2026 г (ТОО «Та-Мак», фабрика Arzu)
-const cities: City[] = [
-  { id: 1, name: "Тараз", country: "KZ", totalOutlets: 2576, partners: [
-      { name: "ТОО «Артемида Тараз»", outlets: "2 500" },
-      { name: "ТОО «Фиркан сети»", outlets: "24" },
-      { name: "ТОО «В/К сети»", outlets: "49" },
-      { name: "ИП Джанабекова", outlets: "1" },
-      { name: "ТОО «АсЭко»", outlets: "1" },
-      { name: "ИП Рыскалова (Каспий магазин)", outlets: "1" },
-    ] },
-  { id: 2, name: "Шымкент", country: "KZ", totalOutlets: 3000, partners: [{ name: "ТОО «Pilot»", outlets: "3 000" }] },
-  { id: 3, name: "Туркестан", country: "KZ", totalOutlets: 1000, partners: [{ name: "ТОО «ИЖБ»", outlets: "1 000" }] },
-  { id: 4, name: "Кызылорда", country: "KZ", totalOutlets: 3500, partners: [{ name: "ТОО «Дара Кызылорда»", outlets: "3 500" }] },
-  { id: 5, name: "Актобе", country: "KZ", totalOutlets: 62, partners: [{ name: "ТОО «Анвар»", outlets: "62 маркета" }] },
-  { id: 6, name: "Алматы", country: "KZ", totalOutlets: 6197, partners: [
-      { name: "ТОО «Тоймарт»", outlets: "41" },
-      { name: "ТОО «Small»", outlets: "156" },
-      { name: "ESC Trade Company", outlets: "6 000" },
-      { name: "ТОО «Arbuz Group» (маркетплейс)", outlets: "—" },
-      { name: "ТОО «Улан трейд»", outlets: "—" },
-    ] },
-  { id: 7, name: "Астана", country: "KZ", totalOutlets: 4000, partners: [
-      { name: "ТОО «Тауык хаус»", outlets: "4 000" },
-      { name: "ТОО «Максат трейд»", outlets: "—" },
-    ] },
-  { id: 8, name: "Актау", country: "KZ", totalOutlets: 1500, partners: [{ name: "ТОО «Кобзал»", outlets: "1 500" }] },
-  { id: 9, name: "Атырау", country: "KZ", totalOutlets: 2500, partners: [{ name: "ТОО «Казына Атырау»", outlets: "2 500" }] },
-  { id: 10, name: "Костанай", country: "KZ", totalOutlets: 1766, partners: [{ name: "ТОО «Максат трейд»", outlets: "1 766" }] },
-  { id: 11, name: "Кокшетау", country: "KZ", totalOutlets: 1427, partners: [{ name: "ТОО «Максат трейд»", outlets: "1 427" }] },
-  { id: 12, name: "Петропавловск", country: "KZ", totalOutlets: 757, partners: [{ name: "ТОО «Максат трейд»", outlets: "757" }] },
-  { id: 13, name: "Павлодар", country: "KZ", totalOutlets: 1200, partners: [
-      { name: "ТОО «Парма М»", outlets: "1 200" },
-      { name: "ТОО «Интерфуд»", outlets: "—" },
-    ] },
-  { id: 14, name: "Усть-Каменогорск, Семей", country: "KZ", region: "ВКО", totalOutlets: 1500, partners: [{ name: "ТОО «Юкон Трейд»", outlets: "1 500" }] },
-  { id: 15, name: "Караганда", country: "KZ", totalOutlets: 2500, partners: [
-      { name: "ТОО «Трояна»", outlets: "2 500" },
-      { name: "ТОО «Жалгас Трейд»", outlets: "—" },
-    ] },
-  { id: 16, name: "Уральск", country: "KZ", totalOutlets: 1300, partners: [{ name: "ИП «Алем Foods»", outlets: "1 300" }] },
-  { id: 17, name: "Балхаш", country: "KZ", totalOutlets: 100, partners: [{ name: "ИП Парпиев опт", outlets: "100" }] },
-  { id: 18, name: "Ташкент", country: "UZ", totalOutlets: 5000, partners: [{ name: "ООО «Тимур Савдо Инвест»", outlets: "5 000" }] },
-  { id: 19, name: "Талас", country: "KG", totalOutlets: 500, partners: [{ name: "ИП Мадиярбек уулу", outlets: "500" }] },
-  { id: 20, name: "Бишкек", country: "KG", totalOutlets: 1000, partners: [{ name: "ОсОО «Байболат Групп»", outlets: "1 000" }] },
-  { id: 21, name: "Орск", country: "RU", totalOutlets: 1500, partners: [{ name: "ТОО «Данабаев М.Е.»", outlets: "1 500" }] },
-  { id: 22, name: "Оренбург", country: "RU", totalOutlets: 1500, partners: [{ name: "ИП Жанжигитов", outlets: "1 500" }] },
-  { id: 23, name: "Германия", country: "DE", totalOutlets: 5000, partners: [{ name: "Lackmann Fleisch- und Feinkostfabrik GmbH", outlets: "5 000" }] },
-];
-
-const countryFlags: Record<CountryCode, string> = {
-  KZ: "🇰🇿", UZ: "🇺🇿", KG: "🇰🇬", RU: "🇷🇺", DE: "🇩🇪",
-};
-const countryNames: Record<CountryCode, string> = {
-  KZ: "Казахстан", UZ: "Узбекистан", KG: "Кыргызстан",
-  RU: "Россия (Оренбургская обл.)", DE: "Германия",
-};
-const countryShort: Record<CountryCode, string> = {
-  KZ: "Казахстан", UZ: "Узбекистан", KG: "Кыргызстан", RU: "Россия", DE: "Германия",
-};
-
-const totalOutlets = cities.reduce((s, c) => s + c.totalOutlets, 0);
-const totalPartners = cities.reduce((s, c) => s + c.partners.length, 0);
-const totalCountries = new Set(cities.map((c) => c.country)).size;
-
-const StoreMapSection = () => {
+export default function StoreMapSection() {
+  const locale = useLocale();
+  const copy = copyByLocale[locale];
+  const isKazakh = locale === "kk";
+  const displayCountries = isKazakh ? countryNamesKk : countryNames;
+  const shortCountries = isKazakh ? countryShortKk : countryShort;
+  const cityName = (city: City) => isKazakh ? cityNamesKk[city.name] ?? city.name : city.name;
   const [activeCountry, setActiveCountry] = useState<CountryCode>("KZ");
   const [selectedCity, setSelectedCity] = useState<City>(cities[0]);
-  const { ref, isVisible } = useScrollAnimation();
-
-  const filteredCities = cities.filter((c) => c.country === activeCountry);
+  const [popupOpen, setPopupOpen] = useState(false);
+  const popupOpener = useRef<HTMLElement | null>(null);
+  const cityPicker = useRef<HTMLSelectElement>(null);
+  const reduceMotion = useReducedMotion();
+  const filteredCities = cities.filter((city) => city.country === activeCountry);
   const map = COUNTRY_MAPS[activeCountry];
-
-  const handleCountryChange = (c: CountryCode) => {
-    setActiveCountry(c);
-    const first = cities.find((city) => city.country === c);
-    if (first) setSelectedCity(first);
+  const format = (value: number) => value.toLocaleString(isKazakh ? "kk-KZ" : "ru-RU");
+  const locationCount = (count: number) => {
+    if (isKazakh) return `${count} ${copy.locations}`;
+    const label = count % 100 >= 11 && count % 100 <= 14 ? "локаций"
+      : count % 10 === 1 ? "локация" : count % 10 >= 2 && count % 10 <= 4 ? "локации" : "локаций";
+    return `${count} ${label}`;
   };
+  const chooseCountry = (country: CountryCode) => {
+    setActiveCountry(country);
+    setSelectedCity(cities.find((city) => city.country === country)!);
+  };
+  const openCity = (city: City, opener: HTMLElement) => {
+    popupOpener.current = opener;
+    setSelectedCity(city);
+    setPopupOpen(true);
+  };
+  const handleMapClick = (event: MouseEvent<HTMLDivElement>) => {
+    // Native keyboard and assistive-technology activation selects its own button.
+    if (event.detail === 0 || activeCountry === "DE") return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    if (!bounds.width || !bounds.height) return;
+    const x = event.clientX - bounds.left;
+    const y = event.clientY - bounds.top;
+    const nearest = filteredCities.reduce<{ city: City; distance: number } | null>((closest, city) => {
+      const point = map.cities[city.name];
+      if (!point) return closest;
+      const distance = Math.hypot(x - point.x / 800 * bounds.width, y - point.y / 450 * bounds.height);
+      return !closest || distance < closest.distance ? { city, distance } : closest;
+    }, null);
+    // Resolve overlapping hit areas by distance, so every visible point remains selectable.
+    if (nearest && nearest.distance <= 32) {
+      const target = event.currentTarget.querySelector<HTMLButtonElement>(`[data-city-id="${nearest.city.id}"]`);
+      target?.focus({ preventScroll: true });
+      openCity(nearest.city, target ?? event.currentTarget);
+    }
+  };
+  const selectedLocation = activeCountry === "DE" ? shortCountries.DE : `${shortCountries[activeCountry]}, ${cityName(selectedCity)}`;
+  const request = isKazakh
+    ? `Сәлеметсіз бе! ${selectedLocation}: ARZU өнімдерін қайдан сатып алуға болады?`
+    : `Здравствуйте! Подскажите, где купить продукцию ARZU: ${selectedLocation}?`;
 
   return (
-    <section id="stores" className="section-padding bg-background">
+    <section id="stores" className="section-padding bg-background" aria-labelledby="network-title">
       <div className="container-wide">
-        <div
-          ref={ref}
-          className={`text-center mb-12 transition-all duration-700 ${
-            isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-8"
-          }`}
-        >
-          <span className="inline-block text-primary font-semibold text-sm uppercase tracking-widest mb-4">
-            География поставок
-          </span>
-          <h2 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-6">
-            Где купить продукцию Arzu
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Наши партнёры обеспечивают поставки продукции в крупнейшие торговые
-            сети Казахстана и стран ближнего и дальнего зарубежья
-          </p>
-        </div>
+        <div className="arzu-network">
+          <header className="arzu-network__heading">
+            <div>
+              <p className="arzu-network__eyebrow">{copy.eyebrow}</p>
+              <h2 id="network-title">{copy.title}</h2>
+              <p className="arzu-network__description">{copy.description}</p>
+            </div>
+            <div className="arzu-network__picker">
+              <label htmlFor="network-city">{copy.city}</label>
+              <select ref={cityPicker} id="network-city" value={selectedCity.id} onChange={(event) => setSelectedCity(cities.find((city) => city.id === Number(event.target.value))!)} aria-controls="network-city-details">
+                {filteredCities.map((city) => <option key={city.id} value={city.id}>{cityName(city)}</option>)}
+              </select>
+              <button type="button" className="arzu-network__view-partners" aria-haspopup="dialog" aria-expanded={popupOpen} onClick={(event) => openCity(selectedCity, event.currentTarget)}>{copy.viewPartners} ({selectedCity.partners.length}) <ArrowUpRight size={14} aria-hidden="true" /></button>
+            </div>
+          </header>
 
-        {/* Stats */}
-        <div className="grid grid-cols-3 gap-4 max-w-3xl mx-auto mb-12">
-          <div className="bg-card rounded-2xl p-5 text-center shadow-soft border border-border/50">
-            <Store className="w-6 h-6 text-primary mx-auto mb-2" />
-            <div className="text-2xl md:text-3xl font-display font-bold text-foreground">
-              {totalOutlets.toLocaleString("ru-RU")}+
+          <LayoutGroup id="arzu-network-countries">
+            <div className="arzu-network__countries" role="group" aria-label={copy.country}>
+              {(Object.keys(countryFlags) as CountryCode[]).map((country) => <button key={country} type="button" aria-pressed={activeCountry === country} onClick={() => chooseCountry(country)}>
+                {activeCountry === country && <motion.span className="arzu-network__country-indicator" layoutId="active-country" initial={false} transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 32 }} />}
+                <span className="arzu-network__country-text"><span aria-hidden="true">{countryFlags[country]}</span>{shortCountries[country]}</span>
+              </button>)}
             </div>
-            <div className="text-xs md:text-sm text-muted-foreground">
-              торговых точек
-            </div>
+          </LayoutGroup>
+
+          <div className="arzu-network__map-heading"><h3>{displayCountries[activeCountry]}</h3><span>{locationCount(filteredCities.length)}</span></div>
+          <div key={activeCountry} className="arzu-network__canvas" role="group" aria-label={`${copy.map}: ${displayCountries[activeCountry]}`} onClick={handleMapClick}>
+            <svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false"><path d={map.path} /></svg>
+            {activeCountry !== "DE" && filteredCities.map((city, index) => {
+              const point = map.cities[city.name];
+              if (!point) return null;
+              const active = city.id === selectedCity.id;
+              const label = labels[city.id] ?? { x: 12, y: -27, major: true };
+              return <div key={city.id} className={`arzu-network__place${active ? " is-selected" : ""}${city.id === 1 ? " is-production" : ""}${point.x > 600 ? " is-near-east" : point.x < 200 ? " is-near-west" : ""}`} style={{ left: `${point.x / 8}%`, top: `${point.y / 4.5}%`, "--pin-delay": `${index * 24}ms` } as CSSProperties}>
+                <span key={`${city.id}-${active}`} className="arzu-network__mark" aria-hidden="true" />
+                <button type="button" className="arzu-network__target" data-city-id={city.id} aria-label={cityName(city)} aria-pressed={active} aria-haspopup="dialog" aria-expanded={active && popupOpen} aria-controls="network-city-details" onClick={(event) => { if (event.detail === 0) openCity(city, event.currentTarget); }} />
+                <button type="button" tabIndex={-1} className={`arzu-network__map-label${label.major ? " is-major" : ""}${label.side === "left" ? " is-left" : ""}`} style={{ left: label.x, top: label.y }} onClick={(event) => {
+                  event.stopPropagation();
+                  const target = event.currentTarget.parentElement?.querySelector<HTMLButtonElement>(".arzu-network__target");
+                  openCity(city, target ?? event.currentTarget);
+                }}>{cityName(city)}</button>
+              </div>;
+            })}
           </div>
-          <div className="bg-card rounded-2xl p-5 text-center shadow-soft border border-border/50">
-            <Users className="w-6 h-6 text-primary mx-auto mb-2" />
-            <div className="text-2xl md:text-3xl font-display font-bold text-foreground">
-              {totalPartners}
-            </div>
-            <div className="text-xs md:text-sm text-muted-foreground">
-              партнёров-дистрибьюторов
-            </div>
-          </div>
-          <div className="bg-card rounded-2xl p-5 text-center shadow-soft border border-border/50">
-            <Globe2 className="w-6 h-6 text-primary mx-auto mb-2" />
-            <div className="text-2xl md:text-3xl font-display font-bold text-foreground">
-              {totalCountries}
-            </div>
-            <div className="text-xs md:text-sm text-muted-foreground">
-              страны присутствия
-            </div>
-          </div>
-        </div>
+          <div className="arzu-network__map-footer"><p>{activeCountry === "DE" ? copy.germany : copy.mapHint}</p>{activeCountry !== "DE" && <div className="arzu-network__legend">{activeCountry === "KZ" && <span><span className="arzu-network__legend-origin" aria-hidden="true" />{copy.production}</span>}<span><span className="arzu-network__legend-region" aria-hidden="true" />{copy.presence}</span></div>}</div>
 
-        {/* Country tabs */}
-        <div className="flex flex-wrap justify-center gap-2 mb-8">
-          {(Object.keys(countryFlags) as CountryCode[]).map((c) => (
-            <button
-              key={c}
-              onClick={() => handleCountryChange(c)}
-              className={`px-4 py-2 rounded-full text-sm font-medium transition-colors ${
-                activeCountry === c
-                  ? "bg-primary text-primary-foreground"
-                  : "bg-accent text-foreground hover:bg-accent/70"
-              }`}
-            >
-              {countryFlags[c]} {countryShort[c]}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* Real country map */}
-          <div className="lg:col-span-2 bg-card rounded-2xl shadow-soft p-6 relative">
-            <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <span className="text-2xl">{countryFlags[activeCountry]}</span>
-                <h3 className="font-display font-bold text-foreground">
-                  {countryNames[activeCountry]}
-                </h3>
-              </div>
-              <span className="text-xs text-muted-foreground">
-                {filteredCities.length}{" "}
-                {filteredCities.length === 1 ? "локация" : "локаций"}
-              </span>
+          <article id="network-city-details" className="arzu-network__details" aria-live="polite" aria-atomic="true">
+            <div className="arzu-network__location">
+              <p className="arzu-network__role">{selectedCity.id === 1 ? copy.production : activeCountry === "DE" ? copy.partnerNetwork : copy.presence}</p>
+              <h3>{cityName(selectedCity)}</h3>
+              <p className="arzu-network__coverage">{copy.coverageTitle}: <strong>{format(selectedCity.totalOutlets)}</strong></p>
+              <p className="arzu-network__availability">{activeCountry === "DE" ? copy.germany : copy.availability}</p>
+              <a className="arzu-network__action" href={`${contact.whatsappHref}?text=${encodeURIComponent(request)}`} target="_blank" rel="noopener noreferrer">{copy.buy}<ArrowUpRight size={18} aria-hidden="true" /></a>
+              <a className="arzu-network__phone" href={contact.phoneHref} aria-label={`${copy.phone}: ${contact.phoneDisplay}`}>{contact.phoneDisplay}</a>
             </div>
-            <div className="relative aspect-[16/10] bg-accent/20 rounded-xl overflow-hidden">
-              <svg
-                viewBox="0 0 800 450"
-                className="w-full h-full"
-                xmlns="http://www.w3.org/2000/svg"
-              >
-                <defs>
-                  <pattern
-                    id="grid"
-                    width="40"
-                    height="40"
-                    patternUnits="userSpaceOnUse"
-                  >
-                    <path
-                      d="M 40 0 L 0 0 0 40"
-                      fill="none"
-                      stroke="hsl(var(--border))"
-                      strokeWidth="0.5"
-                      opacity="0.3"
-                    />
-                  </pattern>
-                </defs>
-                <rect width="800" height="450" fill="url(#grid)" />
-
-                {/* Country shape */}
-                <path
-                  d={map.path}
-                  fill="hsl(var(--accent))"
-                  stroke="hsl(var(--primary))"
-                  strokeWidth="1.5"
-                  strokeLinejoin="round"
-                  opacity="0.85"
-                />
-
-                {/* Connection lines from selected city to others */}
-                {selectedCity.country === activeCountry &&
-                  map.cities[selectedCity.name] &&
-                  filteredCities.map((c) => {
-                    if (c.id === selectedCity.id) return null;
-                    const a = map.cities[selectedCity.name];
-                    const b = map.cities[c.name];
-                    if (!a || !b) return null;
-                    return (
-                      <line
-                        key={c.id}
-                        x1={a.x}
-                        y1={a.y}
-                        x2={b.x}
-                        y2={b.y}
-                        stroke="hsl(var(--primary))"
-                        strokeWidth="0.8"
-                        strokeDasharray="3 3"
-                        opacity="0.35"
-                      />
-                    );
-                  })}
-              </svg>
-
-              {/* City pins overlaid via absolute positioning */}
-              {filteredCities.map((city) => {
-                const pt = map.cities[city.name];
-                if (!pt) return null;
-                const left = `${(pt.x / 800) * 100}%`;
-                const top = `${(pt.y / 450) * 100}%`;
-                const isActive = selectedCity.id === city.id;
-                return (
-                  <button
-                    key={city.id}
-                    onClick={() => setSelectedCity(city)}
-                    className={`absolute transform -translate-x-1/2 -translate-y-full group transition-all duration-300 ${
-                      isActive ? "scale-125 z-10" : "hover:scale-110 z-0"
-                    }`}
-                    style={{ top, left }}
-                    aria-label={city.name}
-                  >
-                    <MapPin
-                      className={`h-6 w-6 drop-shadow-md transition-colors ${
-                        isActive
-                          ? "text-secondary fill-secondary/30"
-                          : "text-primary fill-primary/20"
-                      }`}
-                    />
-                    <span
-                      className={`absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs font-semibold px-2 py-0.5 rounded-full transition-all ${
-                        isActive
-                          ? "bg-secondary text-secondary-foreground"
-                          : "bg-card text-foreground shadow-sm opacity-0 group-hover:opacity-100"
-                      }`}
-                    >
-                      {city.name}
-                    </span>
-                  </button>
-                );
-              })}
+            <div className="arzu-network__partners">
+              <div className="arzu-network__table-heading"><h4>{copy.partners}</h4><span>{copy.network}</span></div>
+              <dl>{selectedCity.partners.map((partner) => <div key={partner.name}><dt>{partner.name}</dt><dd>{isKazakh ? partner.outlets.replace("маркета", "дүкен") : partner.outlets}</dd></div>)}</dl>
             </div>
-          </div>
-
-          {/* Selected city info */}
-          <div className="flex flex-col gap-4">
-            <div className="bg-card rounded-2xl shadow-soft p-6 border-l-4 border-primary">
-              <div className="flex items-center gap-2 mb-2">
-                <span className="text-2xl">{countryFlags[selectedCity.country]}</span>
-                <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
-                  {countryShort[selectedCity.country]}
-                  {selectedCity.region ? ` · ${selectedCity.region}` : ""}
-                </span>
-              </div>
-              <h3 className="text-2xl font-display font-bold text-foreground mb-4">
-                {selectedCity.name}
-              </h3>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
-                <Store className="h-4 w-4 text-primary" />
-                <span>
-                  Свыше{" "}
-                  <strong className="text-foreground">
-                    {selectedCity.totalOutlets.toLocaleString("ru-RU")}
-                  </strong>{" "}
-                  торговых точек
-                </span>
-              </div>
-              <div className="space-y-2">
-                <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-2">
-                  Партнёры
-                </div>
-                {selectedCity.partners.map((p) => (
-                  <div
-                    key={p.name}
-                    className="flex items-start justify-between gap-3 text-sm border-b border-border/50 last:border-0 pb-2 last:pb-0"
-                  >
-                    <span className="text-foreground">{p.name}</span>
-                    <span className="text-primary font-semibold whitespace-nowrap">
-                      {p.outlets}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="bg-card rounded-2xl shadow-soft p-6 flex-1 max-h-96 overflow-y-auto">
-              <h4 className="font-semibold text-foreground mb-3 sticky top-0 bg-card pb-2">
-                Локации в стране
-              </h4>
-              <div className="space-y-1">
-                {filteredCities.map((city) => (
-                  <button
-                    key={city.id}
-                    onClick={() => setSelectedCity(city)}
-                    className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-sm transition-colors ${
-                      selectedCity.id === city.id
-                        ? "bg-primary/10 text-primary font-semibold"
-                        : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                    }`}
-                  >
-                    <span className="truncate">{city.name}</span>
-                    <span className="text-xs whitespace-nowrap">
-                      {city.totalOutlets.toLocaleString("ru-RU")}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
+          </article>
+          <div className="arzu-network__totals"><span><strong>{totalCountries}</strong> {copy.countries}</span><span>{locationCount(cities.length)}</span><span><strong>{totalPartners}</strong> {copy.partnerCount}</span><span><strong>{format(totalOutlets)}</strong> {copy.coverage}</span></div>
+          <p className="arzu-network__source">{copy.source} {copy.availability}</p>
         </div>
       </div>
+
+      <Dialog.Root open={popupOpen} onOpenChange={setPopupOpen}>
+        <Dialog.Portal>
+          <Dialog.Overlay className="arzu-network-popup__overlay" />
+          <Dialog.Content className="arzu-network-popup__content" onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            const opener = popupOpener.current;
+            (opener?.isConnected ? opener : cityPicker.current)?.focus({ preventScroll: true });
+          }}>
+            <div className="arzu-network-popup__sheet-handle" aria-hidden="true" />
+            <svg className="arzu-network-popup__accent" width="130" height="80" viewBox="0 0 130 80" fill="none" aria-hidden="true"><path d="M65 72V34c0-19-25-23-25-7 0 12 17 12 17 1M65 53V34c0-19 25-23 25-7 0 12-17 12-17 1M65 63C49 63 23 54 23 38c0-15-20-15-20-2 0 10 12 13 16 6M65 63c16 0 42-9 42-25 0-15 20-15 20-2 0 10-12 13-16 6" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" /></svg>
+            <div className="arzu-network-popup__topline">
+              <p className="arzu-network-popup__eyebrow">{copy.popupEyebrow}</p>
+              <Dialog.Close className="arzu-network-popup__close" aria-label={copy.closePopup}><X size={20} aria-hidden="true" /></Dialog.Close>
+            </div>
+            <Dialog.Title className="arzu-network-popup__city">{cityName(selectedCity)}</Dialog.Title>
+            <Dialog.Description className="arzu-network-popup__country"><span aria-hidden="true">{countryFlags[activeCountry]}</span> {displayCountries[activeCountry]} · {selectedCity.id === 1 ? copy.production : activeCountry === "DE" ? copy.partnerNetwork : copy.presence}</Dialog.Description>
+            <div className="arzu-network-popup__stats">
+              <div><strong>{format(selectedCity.totalOutlets)}</strong><span>{copy.coverageTitle}</span></div>
+              <div><strong>{selectedCity.partners.length.toString().padStart(2, "0")}</strong><span>{copy.partners}</span></div>
+            </div>
+            <div className="arzu-network-popup__partners">
+              <div className="arzu-network-popup__table-heading"><h4>{copy.partners}</h4><span>{copy.network}</span></div>
+              <dl>{selectedCity.partners.map((partner, index) => <div key={partner.name} style={{ "--row-delay": `${100 + index * 45}ms` } as CSSProperties}><dt>{partner.name}</dt><dd>{isKazakh ? partner.outlets.replace("маркета", "дүкен") : partner.outlets}</dd></div>)}</dl>
+            </div>
+            <p className="arzu-network-popup__availability">{activeCountry === "DE" ? copy.germany : copy.availability}</p>
+            <div className="arzu-network-popup__actions">
+              <a className="arzu-network-popup__primary" href={`${contact.whatsappHref}?text=${encodeURIComponent(request)}`} target="_blank" rel="noopener noreferrer">{copy.buy}<ArrowUpRight size={18} aria-hidden="true" /></a>
+              <Dialog.Close className="arzu-network-popup__secondary">{copy.backToMap}</Dialog.Close>
+            </div>
+          </Dialog.Content>
+        </Dialog.Portal>
+      </Dialog.Root>
     </section>
   );
-};
-
-export default StoreMapSection;
+}
