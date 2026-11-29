@@ -49,7 +49,10 @@ export function calculateFeastPlan(dish: FeastDish, guests: number, bigAppetite:
 }
 
 export function feastAmount(amount: number, unit: Ingredient["unit"], locale: "ru" | "kk") {
-  const format = new Intl.NumberFormat(locale === "kk" ? "kk-KZ" : "ru-RU", { maximumFractionDigits: 2 });
+  // ru-RU (1,5 / 49 385) matches the Kazakh convention and is available in every
+  // browser; kk-KZ falls back to "1.5" in browsers without Kazakh locale data,
+  // which also breaks hydration of the prerendered Kazakh pages.
+  const format = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 2 });
   if (unit === "g") return amount >= 1000 ? `${format.format(amount / 1000)} кг` : `${format.format(amount)} г`;
   if (unit === "ml") return `${format.format(amount)} мл`;
   return `${format.format(amount)} ${unit === "clove" ? locale === "kk" ? "тісше" : "зубч." : locale === "kk" ? "дана" : "шт."}`;

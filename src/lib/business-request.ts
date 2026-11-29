@@ -32,7 +32,8 @@ export function buildBusinessRequest(
       || !Number.isFinite(quantity) || quantity <= 0 || quantity > 1_000_000 || (line.unit === "packs" && !Number.isInteger(quantity))) {
       return { ok: false, field: "lines", message: kk ? "Өнім мөлшерін тексеріңіз: оң сан, қаптама үшін — бүтін сан." : "Проверьте количество: положительное число, для упаковок — целое." };
     }
-    const formatted = quantity.toLocaleString(kk ? "kk-KZ" : "ru-RU", { maximumFractionDigits: 3, useGrouping: false });
+    // ru-RU decimals (1,5) are also correct for Kazakh and exist in every browser.
+    const formatted = quantity.toLocaleString("ru-RU", { maximumFractionDigits: 3, useGrouping: false });
     rows.push(`• ${product.name}, ${product.weight} — ${formatted} ${units[locale][line.unit]}`);
   }
 
