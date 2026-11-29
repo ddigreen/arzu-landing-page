@@ -14,3 +14,7 @@ body:has(#home[data-hero-tone="dark"]) .arzu-header[data-solid="false"] .arzu-he
 .arzu-header__mobile-link:hover, .arzu-header__mobile-link[aria-current] { border-left-color: #bd913a; background: #bd913a12; color: #87601d; }
 @media (min-width: 1024px) and (max-width: 1199px) { .arzu-header__link { padding-left: 7px; padding-right: 7px; font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .arzu-header, .arzu-header * { transition: none !important; } }
+/* Phones: every hero slide is a dark full-bleed photo, so the header keeps one tone. */
+@media (max-width: 767px) {
+  body:has(#home[data-hero-tone="light"]) .arzu-header[data-solid="false"] { background: #221b14c7; color: #fffcf5; border-bottom-color: #fffcf51f; }
+}

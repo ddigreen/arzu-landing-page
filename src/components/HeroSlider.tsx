@@ -5,7 +5,6 @@ import sliderFactory from "@/assets/optimized/slider-factory-1920.webp";
 import heroBeshbarmak from "@/assets/optimized/hero-beshbarmak-1920.webp";
 import heroArzuBrand from "@/assets/optimized/hero-arzu-brand-1362.webp";
 import { getCoverImageSizes, getResponsiveImage } from "@/lib/responsive-images";
-import { useIsMobile } from "@/hooks/use-mobile";
 import { useLocale } from "@/lib/locale";
 import "./HeroSlider.css";
 
@@ -99,7 +98,6 @@ const HeroSlider = () => {
   const [reducedMotion, setReducedMotion] = useState(false);
   const sectionRef = useRef<HTMLElement>(null);
   const remainingTime = useRef(AUTOPLAY_DURATION);
-  const isMobile = useIsMobile();
   const isRunning = !reducedMotion && isInView && isPageVisible;
 
   useEffect(() => {
@@ -199,13 +197,14 @@ const HeroSlider = () => {
           }`}
         >
           <div className={`absolute inset-0${slide.hideText ? " arzu-hero__layer--brand" : ""}`}>
-            {index === 0 && isMobile && (
+            {slide.hideText && (
               <img
                 {...getResponsiveImage(slide.image)}
                 sizes="100vw"
                 alt=""
                 aria-hidden="true"
-                className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl brightness-50"
+                className="arzu-hero__brand-backdrop absolute inset-0 w-full h-full object-cover scale-110 blur-xl md:hidden"
+                loading="lazy"
                 decoding="async"
               />
             )}
@@ -223,22 +222,35 @@ const HeroSlider = () => {
                 decoding="async"
               />
             )}
-            {!slide.hideText && (
-              <div className="absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/50 to-charcoal/80" />
-            )}
-            {/* Phones only: the wide signboard cannot fill a portrait screen, so the
-                free space below it carries the same calls to action as other slides. */}
-            {index === currentSlide && slide.hideText && (
-              <div key={cycle} className="arzu-hero__brand-copy">
-                <div className="arzu-hero__badge inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/20 backdrop-blur-sm border border-primary/30">
-                  <span className="arzu-hero__badge-dot w-2 h-2 rounded-full bg-primary" />
-                  <span className="text-sm font-medium text-primary">{copy.since}</span>
-                </div>
-                <p className="arzu-hero__brand-lead">{copy.brandLead}</p>
-                {actions}
-              </div>
-            )}
+            {/* Same darkening as the photo slides; on desktop the brand slide stays a clean image. */}
+            <div className={`absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/50 to-charcoal/80${slide.hideText ? " md:hidden" : ""}`} />
           </div>
+
+          {/* Phones: the wide signboard cannot fill a portrait screen, so the brand slide
+              uses the same template as the photo slides, with the signboard as its title. */}
+          {index === currentSlide && slide.hideText && (
+            <div className="arzu-hero__content relative z-10 h-full flex items-center justify-center md:hidden">
+              <div className="container-wide text-center text-card">
+                <div key={cycle} className="arzu-hero__copy max-w-4xl mx-auto">
+                  <div className="arzu-hero__badge inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/20 backdrop-blur-sm border border-primary/30">
+                    <span className="arzu-hero__badge-dot w-2 h-2 rounded-full bg-primary" />
+                    <span className="text-sm font-medium text-primary">{copy.since}</span>
+                  </div>
+                  <img
+                    {...getResponsiveImage(slide.image)}
+                    sizes="300px"
+                    alt={copy.imageAlt}
+                    className="arzu-hero__emblem"
+                    decoding="async"
+                  />
+                  <p className="arzu-hero__description text-card/80 max-w-2xl mx-auto font-light">
+                    {copy.brandLead}
+                  </p>
+                  {actions}
+                </div>
+              </div>
+            </div>
+          )}
 
           {index === currentSlide && !slide.hideText && (
             <div className="arzu-hero__content relative z-10 h-full flex items-center justify-center">
