@@ -1,4 +1,5 @@
-import type { LeadFields } from "../shared/lead.ts";
+import type { LeadFields } from "../shared/lead.js";
+import { resolveLeadPage } from "./lead-origin.js";
 
 export type LeadEnvironment = Record<string, string | undefined>;
 export type LeadFetch = typeof globalThis.fetch;
@@ -65,12 +66,15 @@ export async function sendLeadEmail(
     throw new DeliveryError("not_configured");
   }
   const rows = details(lead, now);
-  // The page is supplied by the client and is escaped for each output context.
+  const page = resolveLeadPage(lead.page, env);
+  const pageHtml = page.href
+    ? `<a href="${escapeHtml(page.href)}">${escapeHtml(page.text)}</a>`
+    : escapeHtml(page.text);
   const text = ["Новая заявка с сайта ARZU", ...rows.map(([label, value]) => `${label}: ${value}`),
-    `Страница: ${lead.page}`].join("\n");
+    `Страница: ${page.text}`].join("\n");
   const html = `<h1>Новая заявка с сайта ARZU</h1><dl>${rows.map(([label, value]) =>
     `<dt><strong>${label}</strong></dt><dd style="white-space:pre-wrap">${escapeHtml(value)}</dd>`).join("")}` +
-    `<dt><strong>Страница</strong></dt><dd><a href="${escapeHtml(lead.page)}">${escapeHtml(lead.page)}</a></dd></dl>`;
+    `<dt><strong>Страница</strong></dt><dd>${pageHtml}</dd></dl>`;
   await withTimeout(async (signal) => {
     const response = await fetcher("https://api.resend.com/emails", {
       method: "POST", signal,
@@ -95,14 +99,19 @@ export async function sendLeadTelegram(
   const chatId = env.TELEGRAM_CHAT_ID?.trim();
   if (!token || !chatId) throw new DeliveryError("not_configured");
   const rows = details(lead, now);
+  const page = resolveLeadPage(lead.page, env);
+  const pageLabel = page.href ? "Открыть страницу" : page.text;
+  const pageHtml = page.href
+    ? `<a href="${escapeHtml(page.href)}">${pageLabel}</a>`
+    : `<code>${escapeHtml(page.text)}</code>`;
   const visibleText = ["🆕 Заявка с сайта", ...rows.map(([label, value]) => `${label}: ${value}`),
-    "Страница: Открыть страницу"].join("\n");
+    `Страница: ${pageLabel}`].join("\n");
   // Telegram limits text after entity parsing. The URL is a link target rather
   // than visible text, preserving the entire customer message within that limit.
   if (visibleText.length >= 4096) throw new DeliveryError("message_too_long");
   const text = ["🆕 <b>Заявка с сайта</b>", ...rows.map(([label, value]) =>
     `<b>${label}:</b> ${escapeHtml(value)}`),
-    `<b>Страница:</b> <a href="${escapeHtml(lead.page)}">Открыть страницу</a>`].join("\n");
+    `<b>Страница:</b> ${pageHtml}`].join("\n");
   await withTimeout(async (signal) => {
     const response = await fetcher(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: "POST", signal, headers: { "Content-Type": "application/json" },

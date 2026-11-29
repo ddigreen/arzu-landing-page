@@ -282,6 +282,92 @@ test("HTTP localhost is available only outside production and VERCEL_ENV takes p
   assert.equal(calls.length, 0);
 });
 
+test("notification page links use the same company and exact Vercel origin allowlist", async () => {
+  const productionHost = "arzu-landing-page-example-team.vercel.app";
+  for (const origin of ["https://arzu.com.kz", "https://www.arzu.com.kz",
+    `https://${validEnv.VERCEL_URL}`, `https://${validEnv.VERCEL_BRANCH_URL}`, `https://${productionHost}`]) {
+    const page = `${origin}/business/?first=1&second=2#contact-form`;
+    const { handler, calls } = setup({ env: { VERCEL_PROJECT_PRODUCTION_URL: productionHost } });
+    assert.equal((await handler(request({ ...submission, page }))).status, 200, page);
+    const escaped = page.replace(/&/g, "&amp;");
+    const email = callFor(calls, "resend").body;
+    const telegram = callFor(calls, "telegram").body;
+    assert.ok(email.text.includes(`Страница: ${page}`));
+    assert.ok(email.html.includes(`<a href="${escaped}">`));
+    assert.ok(telegram.text.includes(`<a href="${escaped}">Открыть страницу</a>`));
+  }
+});
+
+test("foreign page origins do not reject leads and are rendered as path-only text without links", async () => {
+  for (const origin of ["https://evil.example", "https://another-project.vercel.app",
+    "https://arzu.com.kz.evil.example", `https://${validEnv.VERCEL_URL}.evil.example`,
+    "http://arzu.com.kz", "http://localhost:4173"]) {
+    const page = `${origin}/business/request/?next=https://phish.example#secret-fragment`;
+    const { handler, calls } = setup();
+    const response = await handler(request({ ...submission, page }));
+    assert.equal(response.status, 200, page);
+    assert.deepEqual(await response.json(), { ok: true });
+    assert.equal(calls.length, 2);
+    const email = callFor(calls, "resend").body;
+    const telegram = callFor(calls, "telegram").body;
+    assert.ok(email.text.includes("Страница: /business/request/"));
+    assert.ok(email.html.includes("<dd>/business/request/</dd>"));
+    assert.ok(telegram.text.includes("<code>/business/request/</code>"));
+    for (const output of [email.text, email.html, telegram.text]) {
+      assert.ok(!output.includes(origin), `Notification leaked foreign origin: ${origin}`);
+      assert.ok(!output.includes("phish.example"));
+      assert.ok(!output.includes("secret-fragment"));
+      assert.ok(!output.includes("<a "), "Foreign page must not become a generated link");
+    }
+  }
+});
+
+test("localhost page links are enabled outside production and become plain paths in production", async () => {
+  const page = "http://localhost:3000/kk/business/";
+  const { handler, calls } = setup({ env: { VERCEL_ENV: "preview", NODE_ENV: "production" } });
+  assert.equal((await handler(request({ ...submission, page }))).status, 200);
+  assert.ok(callFor(calls, "resend").body.html.includes(`<a href="${page}">`));
+  assert.ok(callFor(calls, "telegram").body.text.includes(`<a href="${page}">`));
+
+  const production = setup();
+  assert.equal((await production.handler(request({ ...submission, page }))).status, 200);
+  assert.ok(production.calls.every((call) => !(call.body.html ?? call.body.text).includes("localhost")));
+});
+
+test("URL-like foreign path components remain non-link text rather than an auto-link target", async () => {
+  const page = "https://evil.example/https://phish.example/request@phish.example?source=hidden#fragment";
+  const { handler, calls } = setup();
+  assert.equal((await handler(request({ ...submission, page }))).status, 200);
+  const email = callFor(calls, "resend").body;
+  const telegram = callFor(calls, "telegram").body;
+  const path = "/https:\u200b//phish.\u200bexample/request@\u200bphish.\u200bexample";
+  assert.ok(email.text.includes(`Страница: ${path}`));
+  assert.ok(email.html.includes(`<dd>${path}</dd>`));
+  assert.ok(telegram.text.includes(`<code>${path}</code>`));
+  for (const output of [email.text, email.html, telegram.text]) {
+    assert.ok(!output.includes("evil.example"));
+    assert.ok(!output.includes("https://phish.example"));
+    assert.ok(!output.includes("request@phish.example"));
+    assert.ok(!output.includes("<a "));
+  }
+});
+
+test("long foreign paths cannot crowd out the full customer message or exceed Telegram's text limit", async () => {
+  const message = "<&>".repeat(666) + "Ққ";
+  const page = `https://evil.example/${"a.:".repeat(650)}`;
+  const { handler, calls } = setup();
+  assert.equal((await handler(request({ ...submission, name: "а".repeat(80), message, page }))).status, 200);
+  const email = callFor(calls, "resend").body;
+  const telegram = callFor(calls, "telegram").body;
+  const plain = renderedTelegramText(telegram.text);
+  assert.ok(email.text.includes(message));
+  assert.ok(plain.includes(message), "The customer message must remain complete");
+  assert.ok(plain.length < 4096, `Telegram text is ${plain.length} characters`);
+  assert.match(telegram.text, /<code>[^<]*…<\/code>/);
+  assert.ok(!telegram.text.includes("<a "));
+  assert.ok(!email.html.includes("<a "));
+});
+
 test("visible field limits and elapsedMs type are enforced before delivery", async () => {
   for (const invalid of [
     { name: "а" }, { name: "а".repeat(81) }, { email: "not-an-email" },

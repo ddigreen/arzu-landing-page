@@ -1,4 +1,4 @@
-import { createLeadHandler } from "../server/lead-handler.ts";
+import { createLeadHandler } from "../server/lead-handler.js";
 
 // Web Request signature on Vercel's default Node.js runtime (not Edge).
 // Shared modules stay outside api/ so Vercel exposes only this endpoint.

@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
-import { LEAD_MIN_ELAPSED_MS, leadFieldsSchema, leadSpamSchema } from "../shared/lead.ts";
-import { DeliveryError, sendLeadEmail, sendLeadTelegram } from "./lead-delivery.ts";
-import type { LeadEnvironment, LeadFetch } from "./lead-delivery.ts";
+import { LEAD_MIN_ELAPSED_MS, leadFieldsSchema, leadSpamSchema } from "../shared/lead.js";
+import { DeliveryError, sendLeadEmail, sendLeadTelegram } from "./lead-delivery.js";
+import type { LeadEnvironment, LeadFetch } from "./lead-delivery.js";
+import { isAllowedLeadOrigin } from "./lead-origin.js";
 
 const MAX_BODY_BYTES = 10_240;
 type LogEntry = { channel: string; code: string; requestId: string };
@@ -12,35 +13,6 @@ type LeadDependencies = {
   logger?: (entry: LogEntry) => void;
   timeoutMs?: number;
 };
-
-function originAllowed(origin: string | null, env: LeadEnvironment): boolean {
-  if (!origin) return false;
-  let url: URL;
-  try {
-    url = new URL(origin);
-  } catch {
-    return false;
-  }
-  // Origin headers must be serialized origins, never URL paths or credentials.
-  if (url.origin !== origin || url.username || url.password) return false;
-  if (origin === "https://arzu.com.kz" || origin === "https://www.arzu.com.kz") return true;
-  const production = env.VERCEL_ENV ? env.VERCEL_ENV === "production" : env.NODE_ENV === "production";
-  if (!production && url.protocol === "http:" && url.hostname === "localhost") return true;
-  if (url.protocol !== "https:" || url.port || !url.hostname.endsWith(".vercel.app")) return false;
-  // Only Vercel's server-side values for THIS deployment/branch are trusted.
-  // Every project's preview serves its own /api/lead with its own exact hosts.
-  return [env.VERCEL_URL, env.VERCEL_BRANCH_URL, env.VERCEL_PROJECT_PRODUCTION_URL].some((host) => {
-    if (!host) return false;
-    try {
-      const own = new URL(host.includes("://") ? host : `https://${host}`);
-      return own.origin === origin && own.protocol === "https:" && !own.port &&
-        !own.username && !own.password && own.hostname.endsWith(".vercel.app") &&
-        own.pathname === "/" && !own.search && !own.hash;
-    } catch {
-      return false;
-    }
-  });
-}
 
 class BodyError extends Error {
   readonly status: number;
@@ -86,7 +58,7 @@ export function createLeadHandler(dependencies: LeadDependencies) {
     const reply = (status: number, body: object, extraHeaders: Record<string, string> = {}) =>
       Response.json(body, { status, headers: { "Cache-Control": "no-store", ...extraHeaders } });
     if (request.method !== "POST") return reply(405, { ok: false }, { Allow: "POST" });
-    if (!originAllowed(request.headers.get("origin"), env)) return reply(403, { ok: false });
+    if (!isAllowedLeadOrigin(request.headers.get("origin"), env)) return reply(403, { ok: false });
     const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
     if (contentType !== "application/json" ||
         (request.headers.has("content-encoding") && request.headers.get("content-encoding") !== "identity")) {
