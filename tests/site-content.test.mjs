@@ -60,7 +60,7 @@ test("every product has its own stable route and complete Kazakh details without
   assert.deepEqual(new Set(Object.keys(kazakhProducts)), new Set(products.map((product) => product.slug)));
   for (const product of products) {
     assert.match(product.slug, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-    assert.ok(["Жайма", "Лапша", "Мука"].includes(product.category));
+    assert.ok(["Жайма", "Лапша", "Макароны", "Мука"].includes(product.category), `Unknown category: ${product.slug}`);
     const translated = kazakhProducts[product.slug];
     for (const language of [product, translated]) {
       for (const key of ["name", "description", "fullDescription"]) nonempty(language[key], `${product.slug}.${key}`);

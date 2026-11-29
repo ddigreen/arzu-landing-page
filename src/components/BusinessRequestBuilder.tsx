@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowDownRight, ArrowLeft, ArrowRight, Check, CheckCheck, Package, Trash2 } from "lucide-react";
-import { products } from "@/data/products";
+import { productCategories, products, type ProductCategory } from "@/data/products";
 import { categoryName, localizedProduct } from "@/lib/localized-content";
 import { useLocale } from "@/lib/locale";
 import { getResponsiveImage } from "@/lib/responsive-images";
@@ -83,7 +83,7 @@ export default function BusinessRequestBuilder({ initialProductSlug, onPrepare }
     <div className="business-builder__panel" key={step}>
       <div className="business-builder__panel-heading"><h3 ref={headingRef} tabIndex={-1}>{copy.steps[step]}</h3><span>{copy.selected}: <strong>{lines.length}</strong></span></div>
       {step === 0 && <>
-        <div className="business-builder__categories" role="group" aria-label={locale === "kk" ? "Өнім санаты" : "Категория продукции"}>{["all", "Жайма", "Лапша", "Мука"].map((item) => <button type="button" key={item} aria-pressed={item === category} onClick={() => setCategory(item)}>{item === "all" ? copy.all : categoryName(item as typeof products[number]["category"], locale)}</button>)}</div>
+        <div className="business-builder__categories" role="group" aria-label={locale === "kk" ? "Өнім санаты" : "Категория продукции"}>{["all", ...productCategories].map((item) => <button type="button" key={item} aria-pressed={item === category} onClick={() => setCategory(item)}>{item === "all" ? copy.all : categoryName(item as ProductCategory, locale)}</button>)}</div>
         <div className="business-builder__products">{filteredProducts.map((product) => {
           const selected = lines.some((line) => line.slug === product.slug);
           return <button type="button" key={product.slug} className="business-builder__product" aria-pressed={selected} onClick={() => toggleProduct(product.slug)}>

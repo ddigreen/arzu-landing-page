@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
-import { products } from "@/data/products";
+import { productCategories, products, type ProductCategory } from "@/data/products";
 import { localizedProduct, categoryName } from "@/lib/localized-content";
 import { getResponsiveImage } from "@/lib/responsive-images";
 import { localPath, ui, useLocale } from "@/lib/locale";
@@ -18,9 +18,9 @@ export default function CatalogGrid({ headingLevel = 3 }: { headingLevel?: 2 | 3
   return <ProductPreview>{({ activeSlug, openProduct, registerPack }) => <>
     <LayoutGroup id="arzu-full-catalog-filter">
       <div className="flex flex-wrap gap-3 my-8" role="group" aria-label={text.products}>
-        {["all", "Жайма", "Лапша", "Мука"].map((value) => <button type="button" key={value} aria-pressed={category === value} onClick={() => setCategory(value)} className="catalog-motion__category px-5 py-3 rounded-full">
+        {["all", ...productCategories].map((value) => <button type="button" key={value} aria-pressed={category === value} onClick={() => setCategory(value)} className="catalog-motion__category px-5 py-3 rounded-full">
           {category === value && <motion.span className="catalog-motion__category-indicator" layoutId="selected-category" initial={false} transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 380, damping: 30 }} />}
-          <span className="catalog-motion__category-label">{value === "all" ? text.all : categoryName(value as "Жайма" | "Лапша" | "Мука", locale)}</span>
+          <span className="catalog-motion__category-label">{value === "all" ? text.all : categoryName(value as ProductCategory, locale)}</span>
         </button>)}
       </div>
     </LayoutGroup>

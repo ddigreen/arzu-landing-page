@@ -25,18 +25,31 @@ SOURCES = {
     "recipe-beshbarmak.jpg": (400, 800),
     "recipe-lasagna.jpg": (400, 800),
     "recipe-lagman.jpg": (400, 800),
-    "product-zhaima.jpg": (320, 640, 960),
-    "product-noodles.jpg": (320, 640, 960),
-    "product-lagman.jpg": (320, 640, 960),
-    "product-kespe.jpg": (320, 640, 960),
+    # Product cutouts (*.webp) keep their transparent background; photographed by
+    # the manufacturer in November 2026 and cut out with Apple Vision subject lifting.
+    "product-zhaima-300.webp": (320, 640, 960),
+    "product-classic-900.webp": (320, 640, 960),
+    "product-premium-980.webp": (320, 640, 960),
+    "product-zhaima-3kg.webp": (320, 640, 960),
     "product-spaghetti.jpg": (320, 640, 960),
     "product-astau18.jpg": (320, 640, 960),
-    "product-flour-premium.jpg": (320, 640, 960),
-    "product-flour-first.jpg": (320, 640, 960),
-    "product-lagman-tomato.jpg": (320, 640, 960),
+    "product-sochni-300.webp": (320, 640, 960),
+    "product-sochni-tomato-300.webp": (320, 640, 960),
+    "product-lagman-300.webp": (320, 640, 960),
+    "product-lagman-tomato-300.webp": (320, 640, 960),
     "product-tagliatelle-tomato.jpg": (320, 640, 960),
-    "product-manpar.jpg": (320, 640, 960),
+    "product-manpar-tomato-300.webp": (320, 640, 960),
     "product-tagliatelle.jpg": (320, 640, 960),
+    "product-spiral-400.webp": (320, 640, 960),
+    "product-penne-400.webp": (320, 640, 960),
+    "product-horns-6-400.webp": (320, 640, 960),
+    "product-horns-8-400.webp": (320, 640, 960),
+    "product-shells-400.webp": (320, 640, 960),
+    "product-vermicelli-400.webp": (320, 640, 960),
+    "product-vermicelli-2kg.webp": (320, 640, 960),
+    "product-horns-2kg.webp": (320, 640, 960),
+    "product-flour-premium-2kg.webp": (320, 640, 960),
+    "product-flour-first-2kg.webp": (320, 640, 960),
 }
 
 imports = []
@@ -45,7 +58,9 @@ totals = {"original": 0, "largest_webp": 0}
 for index, (filename, requested_widths) in enumerate(SOURCES.items()):
     source = ASSETS / filename
     with Image.open(source) as original:
-        image = ImageOps.exif_transpose(original).convert("RGB")
+        image = ImageOps.exif_transpose(original)
+        # Transparent product cutouts stay transparent; everything else is flattened to RGB.
+        image = image.convert("RGBA" if "A" in image.getbands() else "RGB")
     width, height = image.size
     widths = sorted({min(value, width) for value in requested_widths})
     variants = []

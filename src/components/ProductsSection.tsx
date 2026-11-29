@@ -4,13 +4,13 @@ import { ArrowUpRight } from "lucide-react";
 import { getResponsiveImage } from "@/lib/responsive-images";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { products, type Product } from "@/data/products";
+import { productCategories, products, type Product } from "@/data/products";
 import { categoryName, localizedProduct } from "@/lib/localized-content";
 import { localPath, ui, useLocale } from "@/lib/locale";
 import "./CatalogMotion.css";
 import ProductPreview from "./ProductPreview";
 
-const categories: ("all" | Product["category"])[] = ["all", "Жайма", "Лапша", "Мука"];
+const categories: ("all" | Product["category"])[] = ["all", ...productCategories];
 const kazakhBadges: Record<string, string> = {
   "Хит продаж": "Көп сатылатын",
   "Семейная": "Отбасылық",
@@ -23,6 +23,9 @@ const kazakhBadges: Record<string, string> = {
   "Тальятелле": "Тальятелле",
   "Высший сорт": "Жоғары сұрып",
   "Первый сорт": "Бірінші сұрып",
+  "Новинка": "Жаңа өнім",
+  "По-домашнему": "Үйдегідей",
+  "Итальянская технология": "Италиялық технология",
 };
 
 const INITIAL_VISIBLE = 6;
@@ -52,7 +55,7 @@ const ProductsSection = () => {
             {text.catalogue}
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
-            {locale === "kk" ? "Үй тағамдары мен мол дастарқанға арналған жайма, кеспе және бидай ұны." : "Жайма, лапша и пшеничная мука для домашней кухни и большого дастархана."}
+            {locale === "kk" ? "Үй тағамдары мен мол дастарқанға арналған жайма, кеспе, макарон және бидай ұны." : "Жайма, лапша, макароны и пшеничная мука для домашней кухни и большого дастархана."}
           </p>
 
           <LayoutGroup id="arzu-catalog-filter">

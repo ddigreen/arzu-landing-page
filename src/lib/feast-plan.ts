@@ -2,14 +2,14 @@ export type FeastDish = "beshbarmak" | "lagman" | "lasagna-zhaima";
 type Ingredient = { key: string; ru: string; kk: string; perGuest: number; unit: "g" | "ml" | "piece" | "clove" };
 export const feastDishes: { slug: FeastDish; products: string[]; defaultProduct: string; ingredients: Ingredient[] }[] = [
   // Beshbarmak retains the existing approximate event-planning quantities.
-  { slug: "beshbarmak", products: ["classic-900", "zhaima-300", "premium-980", "zhaima-3kg", "astau-980", "astau-1800"], defaultProduct: "classic-900", ingredients: [
+  { slug: "beshbarmak", products: ["classic-900", "zhaima-300", "premium-980", "zhaima-3kg", "astau-980", "astau-1800", "sochni-300", "sochni-tomato-300"], defaultProduct: "classic-900", ingredients: [
     { key: "pasta", ru: "Сухая жайма", kk: "Құрғақ жайма", perGuest: 150, unit: "g" },
     { key: "meat", ru: "Мясо", kk: "Ет", perGuest: 300, unit: "g" },
     { key: "onion", ru: "Лук", kk: "Пияз", perGuest: 50, unit: "g" },
     { key: "potato", ru: "Картофель", kk: "Картоп", perGuest: 100, unit: "g" },
   ] },
   // Other quantities are scaled from the site's existing recipes for four servings.
-  { slug: "lagman", products: ["lagman-tomato-300"], defaultProduct: "lagman-tomato-300", ingredients: [
+  { slug: "lagman", products: ["lagman-tomato-300", "lagman-300"], defaultProduct: "lagman-tomato-300", ingredients: [
     { key: "pasta", ru: "Сухая лапша", kk: "Құрғақ кеспе", perGuest: 100, unit: "g" },
     { key: "meat", ru: "Говядина или баранина", kk: "Сиыр немесе қой еті", perGuest: 125, unit: "g" },
     { key: "pepper", ru: "Болгарский перец", kk: "Болгар бұрышы", perGuest: .5, unit: "piece" },

@@ -28,37 +28,73 @@ import image7_400 from "@/assets/optimized/recipe-lasagna-400.webp";
 import image7_800 from "@/assets/optimized/recipe-lasagna-800.webp";
 import image8_400 from "@/assets/optimized/recipe-lagman-400.webp";
 import image8_800 from "@/assets/optimized/recipe-lagman-800.webp";
-import image9_320 from "@/assets/optimized/product-zhaima-320.webp";
-import image9_640 from "@/assets/optimized/product-zhaima-640.webp";
-import image9_960 from "@/assets/optimized/product-zhaima-960.webp";
-import image10_320 from "@/assets/optimized/product-noodles-320.webp";
-import image10_322 from "@/assets/optimized/product-noodles-322.webp";
-import image11_320 from "@/assets/optimized/product-lagman-320.webp";
-import image11_512 from "@/assets/optimized/product-lagman-512.webp";
-import image12_320 from "@/assets/optimized/product-kespe-320.webp";
-import image12_640 from "@/assets/optimized/product-kespe-640.webp";
-import image12_960 from "@/assets/optimized/product-kespe-960.webp";
+import image9_320 from "@/assets/optimized/product-zhaima-300-320.webp";
+import image9_640 from "@/assets/optimized/product-zhaima-300-640.webp";
+import image9_960 from "@/assets/optimized/product-zhaima-300-960.webp";
+import image10_320 from "@/assets/optimized/product-classic-900-320.webp";
+import image10_640 from "@/assets/optimized/product-classic-900-640.webp";
+import image10_960 from "@/assets/optimized/product-classic-900-960.webp";
+import image11_320 from "@/assets/optimized/product-premium-980-320.webp";
+import image11_640 from "@/assets/optimized/product-premium-980-640.webp";
+import image11_960 from "@/assets/optimized/product-premium-980-960.webp";
+import image12_320 from "@/assets/optimized/product-zhaima-3kg-320.webp";
+import image12_640 from "@/assets/optimized/product-zhaima-3kg-640.webp";
+import image12_960 from "@/assets/optimized/product-zhaima-3kg-960.webp";
 import image13_320 from "@/assets/optimized/product-spaghetti-320.webp";
 import image13_408 from "@/assets/optimized/product-spaghetti-408.webp";
 import image14_320 from "@/assets/optimized/product-astau18-320.webp";
 import image14_340 from "@/assets/optimized/product-astau18-340.webp";
-import image15_320 from "@/assets/optimized/product-flour-premium-320.webp";
-import image15_640 from "@/assets/optimized/product-flour-premium-640.webp";
-import image15_960 from "@/assets/optimized/product-flour-premium-960.webp";
-import image16_320 from "@/assets/optimized/product-flour-first-320.webp";
-import image16_640 from "@/assets/optimized/product-flour-first-640.webp";
-import image16_960 from "@/assets/optimized/product-flour-first-960.webp";
-import image17_320 from "@/assets/optimized/product-lagman-tomato-320.webp";
-import image17_640 from "@/assets/optimized/product-lagman-tomato-640.webp";
-import image17_960 from "@/assets/optimized/product-lagman-tomato-960.webp";
-import image18_320 from "@/assets/optimized/product-tagliatelle-tomato-320.webp";
-import image18_640 from "@/assets/optimized/product-tagliatelle-tomato-640.webp";
-import image18_960 from "@/assets/optimized/product-tagliatelle-tomato-960.webp";
-import image19_320 from "@/assets/optimized/product-manpar-320.webp";
-import image19_352 from "@/assets/optimized/product-manpar-352.webp";
-import image20_320 from "@/assets/optimized/product-tagliatelle-320.webp";
-import image20_640 from "@/assets/optimized/product-tagliatelle-640.webp";
-import image20_960 from "@/assets/optimized/product-tagliatelle-960.webp";
+import image15_320 from "@/assets/optimized/product-sochni-300-320.webp";
+import image15_640 from "@/assets/optimized/product-sochni-300-640.webp";
+import image15_920 from "@/assets/optimized/product-sochni-300-920.webp";
+import image16_320 from "@/assets/optimized/product-sochni-tomato-300-320.webp";
+import image16_640 from "@/assets/optimized/product-sochni-tomato-300-640.webp";
+import image16_811 from "@/assets/optimized/product-sochni-tomato-300-811.webp";
+import image17_320 from "@/assets/optimized/product-lagman-300-320.webp";
+import image17_640 from "@/assets/optimized/product-lagman-300-640.webp";
+import image17_893 from "@/assets/optimized/product-lagman-300-893.webp";
+import image18_320 from "@/assets/optimized/product-lagman-tomato-300-320.webp";
+import image18_640 from "@/assets/optimized/product-lagman-tomato-300-640.webp";
+import image18_824 from "@/assets/optimized/product-lagman-tomato-300-824.webp";
+import image19_320 from "@/assets/optimized/product-tagliatelle-tomato-320.webp";
+import image19_640 from "@/assets/optimized/product-tagliatelle-tomato-640.webp";
+import image19_960 from "@/assets/optimized/product-tagliatelle-tomato-960.webp";
+import image20_320 from "@/assets/optimized/product-manpar-tomato-300-320.webp";
+import image20_640 from "@/assets/optimized/product-manpar-tomato-300-640.webp";
+import image20_775 from "@/assets/optimized/product-manpar-tomato-300-775.webp";
+import image21_320 from "@/assets/optimized/product-tagliatelle-320.webp";
+import image21_640 from "@/assets/optimized/product-tagliatelle-640.webp";
+import image21_960 from "@/assets/optimized/product-tagliatelle-960.webp";
+import image22_320 from "@/assets/optimized/product-spiral-400-320.webp";
+import image22_640 from "@/assets/optimized/product-spiral-400-640.webp";
+import image22_960 from "@/assets/optimized/product-spiral-400-960.webp";
+import image23_320 from "@/assets/optimized/product-penne-400-320.webp";
+import image23_640 from "@/assets/optimized/product-penne-400-640.webp";
+import image23_960 from "@/assets/optimized/product-penne-400-960.webp";
+import image24_320 from "@/assets/optimized/product-horns-6-400-320.webp";
+import image24_640 from "@/assets/optimized/product-horns-6-400-640.webp";
+import image24_960 from "@/assets/optimized/product-horns-6-400-960.webp";
+import image25_320 from "@/assets/optimized/product-horns-8-400-320.webp";
+import image25_640 from "@/assets/optimized/product-horns-8-400-640.webp";
+import image25_960 from "@/assets/optimized/product-horns-8-400-960.webp";
+import image26_320 from "@/assets/optimized/product-shells-400-320.webp";
+import image26_640 from "@/assets/optimized/product-shells-400-640.webp";
+import image26_960 from "@/assets/optimized/product-shells-400-960.webp";
+import image27_320 from "@/assets/optimized/product-vermicelli-400-320.webp";
+import image27_640 from "@/assets/optimized/product-vermicelli-400-640.webp";
+import image27_960 from "@/assets/optimized/product-vermicelli-400-960.webp";
+import image28_320 from "@/assets/optimized/product-vermicelli-2kg-320.webp";
+import image28_640 from "@/assets/optimized/product-vermicelli-2kg-640.webp";
+import image28_670 from "@/assets/optimized/product-vermicelli-2kg-670.webp";
+import image29_320 from "@/assets/optimized/product-horns-2kg-320.webp";
+import image29_640 from "@/assets/optimized/product-horns-2kg-640.webp";
+import image29_656 from "@/assets/optimized/product-horns-2kg-656.webp";
+import image30_320 from "@/assets/optimized/product-flour-premium-2kg-320.webp";
+import image30_640 from "@/assets/optimized/product-flour-premium-2kg-640.webp";
+import image30_694 from "@/assets/optimized/product-flour-premium-2kg-694.webp";
+import image31_320 from "@/assets/optimized/product-flour-first-2kg-320.webp";
+import image31_640 from "@/assets/optimized/product-flour-first-2kg-640.webp";
+import image31_696 from "@/assets/optimized/product-flour-first-2kg-696.webp";
 
 type ImageSource = {
   width: number;
@@ -76,18 +112,29 @@ const images: Record<string, ImageSource> = {
   [image6_800]: { width: 1024, height: 1024, candidates: [{ width: 400, src: image6_400 }, { width: 800, src: image6_800 }] },
   [image7_800]: { width: 800, height: 800, candidates: [{ width: 400, src: image7_400 }, { width: 800, src: image7_800 }] },
   [image8_800]: { width: 800, height: 800, candidates: [{ width: 400, src: image8_400 }, { width: 800, src: image8_800 }] },
-  [image9_960]: { width: 1536, height: 1024, candidates: [{ width: 320, src: image9_320 }, { width: 640, src: image9_640 }, { width: 960, src: image9_960 }] },
-  [image10_322]: { width: 322, height: 256, candidates: [{ width: 320, src: image10_320 }, { width: 322, src: image10_322 }] },
-  [image11_512]: { width: 512, height: 232, candidates: [{ width: 320, src: image11_320 }, { width: 512, src: image11_512 }] },
-  [image12_960]: { width: 1490, height: 685, candidates: [{ width: 320, src: image12_320 }, { width: 640, src: image12_640 }, { width: 960, src: image12_960 }] },
+  [image9_960]: { width: 1238, height: 1181, candidates: [{ width: 320, src: image9_320 }, { width: 640, src: image9_640 }, { width: 960, src: image9_960 }] },
+  [image10_960]: { width: 1400, height: 1041, candidates: [{ width: 320, src: image10_320 }, { width: 640, src: image10_640 }, { width: 960, src: image10_960 }] },
+  [image11_960]: { width: 1400, height: 740, candidates: [{ width: 320, src: image11_320 }, { width: 640, src: image11_640 }, { width: 960, src: image11_960 }] },
+  [image12_960]: { width: 985, height: 1074, candidates: [{ width: 320, src: image12_320 }, { width: 640, src: image12_640 }, { width: 960, src: image12_960 }] },
   [image13_408]: { width: 408, height: 194, candidates: [{ width: 320, src: image13_320 }, { width: 408, src: image13_408 }] },
   [image14_340]: { width: 340, height: 166, candidates: [{ width: 320, src: image14_320 }, { width: 340, src: image14_340 }] },
-  [image15_960]: { width: 1024, height: 1024, candidates: [{ width: 320, src: image15_320 }, { width: 640, src: image15_640 }, { width: 960, src: image15_960 }] },
-  [image16_960]: { width: 1024, height: 1024, candidates: [{ width: 320, src: image16_320 }, { width: 640, src: image16_640 }, { width: 960, src: image16_960 }] },
-  [image17_960]: { width: 1024, height: 1024, candidates: [{ width: 320, src: image17_320 }, { width: 640, src: image17_640 }, { width: 960, src: image17_960 }] },
-  [image18_960]: { width: 1024, height: 1024, candidates: [{ width: 320, src: image18_320 }, { width: 640, src: image18_640 }, { width: 960, src: image18_960 }] },
-  [image19_352]: { width: 352, height: 717, candidates: [{ width: 320, src: image19_320 }, { width: 352, src: image19_352 }] },
-  [image20_960]: { width: 1024, height: 1024, candidates: [{ width: 320, src: image20_320 }, { width: 640, src: image20_640 }, { width: 960, src: image20_960 }] },
+  [image15_920]: { width: 920, height: 1398, candidates: [{ width: 320, src: image15_320 }, { width: 640, src: image15_640 }, { width: 920, src: image15_920 }] },
+  [image16_811]: { width: 811, height: 1357, candidates: [{ width: 320, src: image16_320 }, { width: 640, src: image16_640 }, { width: 811, src: image16_811 }] },
+  [image17_893]: { width: 893, height: 1342, candidates: [{ width: 320, src: image17_320 }, { width: 640, src: image17_640 }, { width: 893, src: image17_893 }] },
+  [image18_824]: { width: 824, height: 1321, candidates: [{ width: 320, src: image18_320 }, { width: 640, src: image18_640 }, { width: 824, src: image18_824 }] },
+  [image19_960]: { width: 1024, height: 1024, candidates: [{ width: 320, src: image19_320 }, { width: 640, src: image19_640 }, { width: 960, src: image19_960 }] },
+  [image20_775]: { width: 775, height: 1327, candidates: [{ width: 320, src: image20_320 }, { width: 640, src: image20_640 }, { width: 775, src: image20_775 }] },
+  [image21_960]: { width: 1024, height: 1024, candidates: [{ width: 320, src: image21_320 }, { width: 640, src: image21_640 }, { width: 960, src: image21_960 }] },
+  [image22_960]: { width: 1222, height: 1203, candidates: [{ width: 320, src: image22_320 }, { width: 640, src: image22_640 }, { width: 960, src: image22_960 }] },
+  [image23_960]: { width: 1158, height: 1117, candidates: [{ width: 320, src: image23_320 }, { width: 640, src: image23_640 }, { width: 960, src: image23_960 }] },
+  [image24_960]: { width: 1281, height: 1273, candidates: [{ width: 320, src: image24_320 }, { width: 640, src: image24_640 }, { width: 960, src: image24_960 }] },
+  [image25_960]: { width: 1275, height: 1269, candidates: [{ width: 320, src: image25_320 }, { width: 640, src: image25_640 }, { width: 960, src: image25_960 }] },
+  [image26_960]: { width: 1325, height: 1299, candidates: [{ width: 320, src: image26_320 }, { width: 640, src: image26_640 }, { width: 960, src: image26_960 }] },
+  [image27_960]: { width: 1124, height: 1144, candidates: [{ width: 320, src: image27_320 }, { width: 640, src: image27_640 }, { width: 960, src: image27_960 }] },
+  [image28_670]: { width: 670, height: 816, candidates: [{ width: 320, src: image28_320 }, { width: 640, src: image28_640 }, { width: 670, src: image28_670 }] },
+  [image29_656]: { width: 656, height: 857, candidates: [{ width: 320, src: image29_320 }, { width: 640, src: image29_640 }, { width: 656, src: image29_656 }] },
+  [image30_694]: { width: 694, height: 1389, candidates: [{ width: 320, src: image30_320 }, { width: 640, src: image30_640 }, { width: 694, src: image30_694 }] },
+  [image31_696]: { width: 696, height: 1386, candidates: [{ width: 320, src: image31_320 }, { width: 640, src: image31_640 }, { width: 696, src: image31_696 }] },
 };
 
 /** Native img attributes; the browser chooses a rendition using srcSet and sizes. */
