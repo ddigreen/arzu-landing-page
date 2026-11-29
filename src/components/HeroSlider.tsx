@@ -1,10 +1,15 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import heroImage from "@/assets/hero-beshbarmak.jpg";
-import sliderWheat from "@/assets/slider-wheat.jpg";
-import sliderFactory from "@/assets/slider-factory.jpg";
-import heroBeshbarmak from "@/assets/hero-beshbarmak.png";
-import heroArzuBrand from "@/assets/hero-arzu-brand.png";
+import sliderWheat from "@/assets/optimized/slider-wheat-1920.webp";
+import sliderFactory from "@/assets/optimized/slider-factory-1920.webp";
+import heroBeshbarmak from "@/assets/optimized/hero-beshbarmak-1920.webp";
+import heroArzuBrand from "@/assets/optimized/hero-arzu-brand-1362.webp";
+import { getCoverImageSizes, getResponsiveImage } from "@/lib/responsive-images";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { useLocale } from "@/lib/locale";
+import "./HeroSlider.css";
+
+const AUTOPLAY_DURATION = 5000;
 
 const slides = [
   {
@@ -37,91 +42,212 @@ const slides = [
   },
 ];
 
+const kazakhSlideText = [
+  { title: "", subtitle: "", description: "" },
+  {
+    title: "Ұлттық дәстүрлер",
+    subtitle: "Дастарханыңызда",
+    description: "2002 жылдан бері Қазақстанда макарон өнімдерін шығаратын жетекші өндіруші",
+  },
+  {
+    title: "Қазақстандық бидай",
+    subtitle: "Жоғары сапа",
+    description: "Біз отандық қатты сортты бидайдың ең жақсысын ғана пайдаланамыз",
+  },
+  {
+    title: "Заманауи өндіріс",
+    subtitle: "Итальяндық технологиялар",
+    description: "Озық жабдық пен дәстүрлі рецепттердің үйлесімі",
+  },
+];
+
 const HeroSlider = () => {
+  const locale = useLocale();
+  const localSlides = locale === "kk"
+    ? slides.map((slide, index) => ({ ...slide, ...kazakhSlideText[index] }))
+    : slides;
+  const copy = locale === "kk" ? {
+    heading: "АРЗУ — жайма, кеспе және ұн",
+    imageAlt: "АРЗУ — ұлттық дастарқан өнері",
+    since: "2002 жылдан бері",
+    products: "Өнімдеріміз",
+    details: "Толығырақ",
+    contact: "Бізбен байланысу",
+    previous: "Алдыңғы слайд",
+    next: "Келесі слайд",
+    controls: "Слайдтарды басқару",
+    slide: (index: number) => `${index + 1}-слайд`,
+  } : {
+    heading: "АРЗУ — жайма, лапша и мука",
+    imageAlt: "АРЗУ — искусство национального застолья",
+    since: "С 2002 года",
+    products: "Наша продукция",
+    details: "Подробнее",
+    contact: "Связаться с нами",
+    previous: "Предыдущий слайд",
+    next: "Следующий слайд",
+    controls: "Управление слайдами",
+    slide: (index: number) => `Слайд ${index + 1}`,
+  };
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [loadedSlides, setLoadedSlides] = useState<number[]>([0]);
+  const [cycle, setCycle] = useState(0);
+  const [isInView, setIsInView] = useState(true);
+  const [isPageVisible, setIsPageVisible] = useState(true);
+  const [reducedMotion, setReducedMotion] = useState(false);
+  const sectionRef = useRef<HTMLElement>(null);
+  const remainingTime = useRef(AUTOPLAY_DURATION);
+  const isMobile = useIsMobile();
+  const isRunning = !reducedMotion && isInView && isPageVisible;
+
+  useEffect(() => {
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const updatePreference = () => {
+      setReducedMotion(preference.matches);
+    };
+    updatePreference();
+    preference.addEventListener("change", updatePreference);
+    return () => preference.removeEventListener("change", updatePreference);
+  }, []);
+
+  useEffect(() => {
+    const updateVisibility = () => setIsPageVisible(!document.hidden);
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || !("IntersectionObserver" in window)) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      setIsInView(entry.isIntersecting && entry.intersectionRatio >= 0.15);
+    }, { threshold: 0.15 });
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    setLoadedSlides((previous) => previous.includes(currentSlide) ? previous : [...previous, currentSlide]);
+  }, [currentSlide]);
 
   const nextSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev + 1) % slides.length);
+    setCycle((previous) => previous + 1);
   }, []);
 
   const prevSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev - 1 + slides.length) % slides.length);
+    setCycle((previous) => previous + 1);
   }, []);
 
   useEffect(() => {
-    if (!isAutoPlaying) return;
-    const interval = setInterval(nextSlide, 5000);
-    return () => clearInterval(interval);
-  }, [isAutoPlaying, nextSlide]);
+    remainingTime.current = AUTOPLAY_DURATION;
+  }, [cycle]);
+
+  useEffect(() => {
+    if (!isRunning) return;
+    const startedAt = performance.now();
+    const timer = window.setTimeout(nextSlide, remainingTime.current);
+    return () => {
+      window.clearTimeout(timer);
+      remainingTime.current = Math.max(0, remainingTime.current - (performance.now() - startedAt));
+    };
+  }, [cycle, isRunning, nextSlide]);
+
+  const scrollToSection = (id: string) => {
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+  };
 
   return (
-    <section id="home" className="relative h-screen overflow-hidden">
-      {slides.map((slide, index) => (
+    <section
+      ref={sectionRef}
+      id="home"
+      data-hero-tone={localSlides[currentSlide].hideText ? "light" : "dark"}
+      className="arzu-hero relative h-screen overflow-hidden"
+    >
+      <h1 className="sr-only">{copy.heading}</h1>
+      {localSlides.map((slide, index) => (
         <div
           key={index}
-          className={`absolute inset-0 transition-opacity duration-1000 ${
+          aria-hidden={index !== currentSlide}
+          className={`arzu-hero__slide absolute inset-0 transition-opacity duration-1000 motion-reduce:transition-none ${
             index === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"
           }`}
         >
-          <div
-            className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-            style={{ backgroundImage: `url(${slide.image})` }}
-          >
+          <div className="absolute inset-0">
+            {index === 0 && isMobile && (
+              <img
+                {...getResponsiveImage(slide.image)}
+                sizes="100vw"
+                alt=""
+                aria-hidden="true"
+                className="absolute inset-0 w-full h-full object-cover scale-110 blur-xl brightness-50"
+                decoding="async"
+              />
+            )}
+            {(index === currentSlide || loadedSlides.includes(index)) && (
+              <img
+                {...getResponsiveImage(slide.image)}
+                sizes={slide.hideText ? `(max-width: 767px) 100vw, ${getCoverImageSizes(slide.image)}` : getCoverImageSizes(slide.image)}
+                alt={slide.hideText ? copy.imageAlt : ""}
+                key={index === currentSlide ? `active-${cycle}` : `resting-${index}`}
+                className={`relative w-full h-full object-center ${slide.hideText ? "arzu-hero__brand object-contain md:object-cover" : "arzu-hero__photo object-cover"}`}
+                data-active={index === currentSlide}
+                style={slide.hideText ? undefined : { animationPlayState: isRunning ? "running" : "paused" }}
+                loading={index === currentSlide ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "auto"}
+                decoding="async"
+              />
+            )}
             {!slide.hideText && (
               <div className="absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/50 to-charcoal/80" />
             )}
           </div>
 
-          {!slide.hideText && (
-            <div className="relative z-10 h-full flex items-center justify-center">
+          {index === currentSlide && !slide.hideText && (
+            <div className="arzu-hero__content relative z-10 h-full flex items-center justify-center">
               <div className="container-wide text-center text-card">
-                <div
-                  className={`max-w-4xl mx-auto transition-all duration-700 ${
-                    index === currentSlide
-                      ? "opacity-100 translate-y-0"
-                      : "opacity-0 translate-y-8"
-                  }`}
-                >
-                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/20 backdrop-blur-sm border border-primary/30 mb-8">
-                    <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                <div key={cycle} className="arzu-hero__copy max-w-4xl mx-auto">
+                  <div className="arzu-hero__badge inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/20 backdrop-blur-sm border border-primary/30">
+                    <span className="arzu-hero__badge-dot w-2 h-2 rounded-full bg-primary" />
                     <span className="text-sm font-medium text-primary">
-                      С 2002 года
+                      {copy.since}
                     </span>
                   </div>
 
-                  <h1 className="text-5xl md:text-6xl lg:text-7xl font-display font-bold mb-2 leading-tight">
-                    {slide.title}
-                  </h1>
-                  <h2 className="text-4xl md:text-5xl lg:text-6xl font-display font-bold mb-6 text-primary">
-                    {slide.subtitle}
-                  </h2>
+                  <div className="arzu-hero__line-mask">
+                    <h2 className="arzu-hero__title font-display font-bold">
+                      {slide.title}
+                    </h2>
+                  </div>
+                  <div className="arzu-hero__line-mask arzu-hero__line-mask--subtitle">
+                    <p className="arzu-hero__subtitle font-display font-bold text-primary">
+                      {slide.subtitle}
+                    </p>
+                  </div>
 
-                  <p className="text-xl md:text-2xl text-card/80 mb-10 max-w-2xl mx-auto font-light">
+                  <p className="arzu-hero__description text-card/80 max-w-2xl mx-auto font-light">
                     {slide.description}
                   </p>
 
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+                  <div className="arzu-hero__actions flex flex-col sm:flex-row items-center justify-center gap-4">
                     <button
                       className="btn-primary text-lg px-8 py-4"
-                      onClick={() =>
-                        document
-                          .getElementById("products")
-                          ?.scrollIntoView({ behavior: "smooth" })
-                      }
+                      onClick={() => scrollToSection("products")}
                     >
-                      Наша продукция
+                      {copy.products}
                     </button>
                     <button
                       className="text-lg px-8 py-4 border border-card/30 rounded-lg text-card hover:bg-card/10 backdrop-blur-sm transition-all"
-                      onClick={() =>
-                        document
-                          .getElementById("about")
-                          ?.scrollIntoView({ behavior: "smooth" })
-                      }
+                      onClick={() => scrollToSection("about")}
                     >
-                      Подробнее
+                      {copy.details}
                     </button>
+                    <a href="#contact-form" className="arzu-hero__contact">
+                      {copy.contact}
+                    </a>
                   </div>
                 </div>
               </div>
@@ -131,33 +257,44 @@ const HeroSlider = () => {
       ))}
 
       <button
-        className="group absolute left-2 md:left-6 top-1/2 -translate-y-1/2 z-20 p-3 text-card/70 hover:text-primary transition-all duration-300 hover:-translate-x-1"
-        onClick={() => { setIsAutoPlaying(false); prevSlide(); }}
-        aria-label="Предыдущий слайд"
+        type="button"
+        className="arzu-hero__arrow arzu-hero__arrow--previous"
+        onClick={prevSlide}
+        aria-label={copy.previous}
       >
         <ChevronLeft size={48} strokeWidth={1.5} className="drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" />
       </button>
       <button
-        className="group absolute right-2 md:right-6 top-1/2 -translate-y-1/2 z-20 p-3 text-card/70 hover:text-primary transition-all duration-300 hover:translate-x-1"
-        onClick={() => { setIsAutoPlaying(false); nextSlide(); }}
-        aria-label="Следующий слайд"
+        type="button"
+        className="arzu-hero__arrow arzu-hero__arrow--next"
+        onClick={nextSlide}
+        aria-label={copy.next}
       >
         <ChevronRight size={48} strokeWidth={1.5} className="drop-shadow-[0_2px_8px_rgba(0,0,0,0.5)]" />
       </button>
 
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
-        {slides.map((_, index) => (
-          <button
-            key={index}
-            className={`w-3 h-3 rounded-full transition-all ${
-              index === currentSlide
-                ? "bg-primary w-8"
-                : "bg-card/50 hover:bg-card/80"
-            }`}
-            onClick={() => { setIsAutoPlaying(false); setCurrentSlide(index); }}
-            aria-label={`Слайд ${index + 1}`}
-          />
-        ))}
+      <div className="arzu-hero__pagination" role="group" aria-label={copy.controls}>
+        <span className="arzu-hero__counter" aria-hidden="true">{String(currentSlide + 1).padStart(2, "0")}<span>/ {String(slides.length).padStart(2, "0")}</span></span>
+        <div className="arzu-hero__dots">
+          {slides.map((_, index) => (
+            <button
+              key={index}
+              type="button"
+              className="arzu-hero__dot"
+              data-active={index === currentSlide}
+              onClick={() => {
+                setCurrentSlide(index);
+                setCycle((previous) => previous + 1);
+              }}
+              aria-current={index === currentSlide ? "true" : undefined}
+              aria-label={copy.slide(index)}
+            >
+              <span className="arzu-hero__dot-track" aria-hidden="true">
+                {index === currentSlide && <span key={cycle} className="arzu-hero__progress" style={{ animationDuration: `${AUTOPLAY_DURATION}ms`, animationPlayState: isRunning ? "running" : "paused" }} />}
+              </span>
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );

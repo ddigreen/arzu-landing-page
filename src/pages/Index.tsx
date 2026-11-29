@@ -2,6 +2,8 @@ import Header from "@/components/Header";
 import HeroSlider from "@/components/HeroSlider";
 import AboutSection from "@/components/AboutSection";
 import ProductionTimeline from "@/components/ProductionTimeline";
+import EventCalculator from "@/components/EventCalculator";
+import ScrollProgress from "@/components/ScrollProgress";
 import StrategySection from "@/components/StrategySection";
 import ProductsSection from "@/components/ProductsSection";
 import RecipesSection from "@/components/RecipesSection";
@@ -14,12 +16,13 @@ import Footer from "@/components/Footer";
 import ScrollToTop from "@/components/ScrollToTop";
 import AnimatedSection from "@/components/AnimatedSection";
 import ParallaxSection from "@/components/ParallaxSection";
-import parallaxWheat1 from "@/assets/parallax-wheat-1.jpg";
-import parallaxWheat2 from "@/assets/parallax-wheat-2.jpg";
+import parallaxWheat1 from "@/assets/optimized/parallax-wheat-1-1920.webp";
+import parallaxWheat2 from "@/assets/optimized/parallax-wheat-2-1920.webp";
 
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
+      <ScrollProgress />
       <Header />
       <main>
         <HeroSlider />
@@ -44,6 +47,7 @@ const Index = () => {
         <AnimatedSection>
           <CertificatesSection />
         </AnimatedSection>
+        <EventCalculator />
         <AnimatedSection>
           <PartnersSection />
         </AnimatedSection>
