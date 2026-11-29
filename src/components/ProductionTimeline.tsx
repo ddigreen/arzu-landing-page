@@ -85,12 +85,12 @@ const ProductionTimeline = () => {
   const thresholdsRef = useRef([.05, .35, .65, .95]);
   const [activeStep, setActiveStep] = useState(-1);
   const [isComplete, setIsComplete] = useState(false);
-  // The fill tip follows a fixed reading line at 65% of the viewport height, so each
-  // stage — and the final checkmark — lights up while it is still clearly on screen.
-  // (The previous "start 80%"/"end 20%" range completed only when the checkmark was
-  // already up under the sticky header.)
-  const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start 65%", "end 65%"] });
-  const lineProgress = useSpring(scrollYProgress, { stiffness: 160, damping: 32, restDelta: .001 });
+  // The fill tip follows a reading line at 75% of the viewport height, so each stage
+  // (and the final checkmark) lights up as soon as it is comfortably on screen.
+  // Stages switch on the raw scroll position, so they never lag behind a fast scroll;
+  // the gold line only gets a short, stiff spring to smooth out wheel steps.
+  const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start 75%", "end 75%"] });
+  const lineProgress = useSpring(scrollYProgress, { stiffness: 600, damping: 50, mass: .4, restDelta: .001 });
   const lineHeight = useTransform(lineProgress, [0, 1], ["0%", "100%"]);
   const syncActiveStep = useCallback((value: number) => {
     const nextStep = thresholdsRef.current.reduce((selected, threshold, index) => value >= threshold ? index : selected, -1);
@@ -98,7 +98,7 @@ const ProductionTimeline = () => {
     setIsComplete(value >= .995);
   }, []);
 
-  useMotionValueEvent(lineProgress, "change", syncActiveStep);
+  useMotionValueEvent(scrollYProgress, "change", syncActiveStep);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -109,7 +109,7 @@ const ProductionTimeline = () => {
       // The gold line and active card share each actual node's position, including
       // changes caused by wrapping Russian/Kazakh copy or loading the display font.
       thresholdsRef.current = stageRefs.current.map((stage) => stage ? (stage.offsetTop + stage.offsetHeight / 2) / lineLength : 1);
-      syncActiveStep(lineProgress.get());
+      syncActiveStep(scrollYProgress.get());
     };
     measureStages();
     if (typeof ResizeObserver !== "undefined") {
@@ -119,7 +119,7 @@ const ProductionTimeline = () => {
     }
     window.addEventListener("resize", measureStages);
     return () => window.removeEventListener("resize", measureStages);
-  }, [lineProgress, syncActiveStep, locale]);
+  }, [scrollYProgress, syncActiveStep, locale]);
 
   const currentStep = reduceMotion ? timelineSteps.length - 1 : activeStep;
 
