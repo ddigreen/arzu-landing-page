@@ -213,7 +213,7 @@ const HeroSlider = () => {
             {slide.hideText && (
               <img
                 {...getResponsiveImage(slide.image)}
-                sizes="300px"
+                sizes="200px"
                 alt=""
                 aria-hidden="true"
                 className="arzu-hero__brand-backdrop absolute inset-0 w-full h-full object-cover scale-110 blur-xl md:hidden"
@@ -224,7 +224,7 @@ const HeroSlider = () => {
             {(index === currentSlide || loadedSlides.includes(index)) && (
               <img
                 {...getResponsiveImage(slide.image)}
-                sizes={slide.hideText ? `(max-width: 767px) 300px, ${getCoverImageSizes(slide.image)}` : getCoverImageSizes(slide.image)}
+                sizes={slide.hideText ? `(max-width: 767px) 200px, ${getCoverImageSizes(slide.image)}` : getCoverImageSizes(slide.image)}
                 alt={slide.hideText ? copy.imageAlt : ""}
                 key={index === currentSlide ? `active-${cycle}` : `resting-${index}`}
                 className={`relative w-full h-full object-center ${slide.hideText ? "arzu-hero__brand object-contain md:object-cover" : "arzu-hero__photo object-cover"}`}
@@ -251,7 +251,7 @@ const HeroSlider = () => {
                   </div>
                   <img
                     {...getResponsiveImage(slide.image)}
-                    sizes="300px"
+                    sizes="200px"
                     alt={copy.imageAlt}
                     className="arzu-hero__emblem"
                     loading="lazy"

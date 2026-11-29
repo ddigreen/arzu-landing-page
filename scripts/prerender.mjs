@@ -4,7 +4,11 @@ process.env.NODE_ENV = 'production';
 const { routes, paths, renderPage, catalogueCsv } = await import('../dist-ssr/entry-server.js');
 
 const output = resolve('dist');
-const template = await readFile(resolve(output, 'index.html'), 'utf8');
+// Pages are fully prerendered, so the app script is only needed for interactivity:
+// fetch it at low priority so the first-screen image and fonts get the bandwidth first.
+const viteTemplate = await readFile(resolve(output, 'index.html'), 'utf8');
+const template = viteTemplate.replace('<script type="module" crossorigin', '<script type="module" fetchpriority="low" crossorigin');
+if (!template.includes('<script type="module" fetchpriority="low"')) throw new Error('App script tag not found in dist/index.html');
 const escape = (text) => text.replace(/[&<>"']/g, (character) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[character]);
 for (const route of [...routes, '/404/']) {
   const page = renderPage(route);
