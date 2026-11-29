@@ -63,6 +63,22 @@
 @media (max-width: 480px) {
   .arzu-hero__pagination { gap: 2px; padding: 4px; }
 }
+/* Brand slide on phones: signboard at full width, then the same actions as the
+   photo slides, instead of a thin strip floating in an empty dark screen. */
+.arzu-hero__brand-copy { display: none; }
+@media (max-width: 767px) {
+  /* Dark base under the copy until the blurred backdrop (client-only) has loaded. */
+  .arzu-hero__layer--brand { display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 92px 0 112px; background: hsl(25 30% 10%); }
+  .arzu-hero__layer--brand .arzu-hero__brand { flex: none; height: auto; }
+  .arzu-hero__brand-copy { position: relative; display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 0 24px; text-align: center; }
+  .arzu-hero__brand-copy .arzu-hero__badge { margin-bottom: 0; font-size: 12px; }
+  .arzu-hero__brand-lead { max-width: 320px; margin-bottom: 4px; color: hsl(var(--card) / .86); font-size: 17px; line-height: 1.45; animation: arzu-hero-copy-in .75s cubic-bezier(.2,.7,.2,1) .3s both; }
+}
+@media (max-width: 767px) and (max-height: 650px) {
+  .arzu-hero__layer--brand { gap: 16px; padding: 80px 0 96px; }
+  .arzu-hero__brand-copy .arzu-hero__badge { display: none; }
+  .arzu-hero__brand-lead { font-size: 15px; }
+}
 @media (max-width: 767px) and (max-height: 650px) {
   .arzu-hero__content { padding: 92px 16px 100px; }
   .arzu-hero__copy .arzu-hero__badge { display: none; }
