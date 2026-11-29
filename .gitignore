@@ -11,6 +11,10 @@ node_modules
 dist
 dist-ssr
 *.local
+*.tsbuildinfo
+supabase/functions/.env
+supabase/functions/.env.*
+!supabase/functions/.env.example
 
 # Editor directories and files
 .vscode/*

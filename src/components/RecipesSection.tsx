@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useRef, useState, type CSSProperties } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { getResponsiveImage } from "@/lib/responsive-images";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -7,165 +9,62 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { Clock, ChefHat, Users } from "lucide-react";
-import recipeBeshbarmak from "@/assets/recipe-beshbarmak.jpg";
-import recipeLasagna from "@/assets/recipe-lasagna.jpg";
-import recipeLagman from "@/assets/recipe-lagman.jpg";
-
-type Recipe = {
-  id: number;
-  name: string;
-  image: string;
-  cookTime: string;
-  difficulty: string;
-  servings: string;
-  steps: string[];
-  ingredients: string[];
-  fullSteps: string[];
-};
-
-const recipes: Recipe[] = [
-  {
-    id: 1,
-    name: "Бешбармак",
-    image: recipeBeshbarmak,
-    cookTime: "45 мин",
-    difficulty: "Средний",
-    servings: "4–6 порций",
-    steps: [
-      "Отварить баранину и говядину до готовности",
-      "Нарезать мясо тонкими ломтиками",
-      "Добавить жайму Arzu, варить 5–7 минут",
-      "Подавать с бульоном и луком",
-    ],
-    ingredients: [
-      "Баранина — 600 г",
-      "Говядина — 400 г",
-      "Жайма Arzu — 500 г",
-      "Лук репчатый — 3 шт.",
-      "Лавровый лист — 2 шт.",
-      "Перец чёрный горошком — 5–6 шт.",
-      "Соль — по вкусу",
-      "Зелень (укроп, петрушка) — для подачи",
-    ],
-    fullSteps: [
-      "Мясо промыть, залить холодной водой, довести до кипения и снять пену.",
-      "Варить мясо на медленном огне 1.5–2 часа, добавив лавровый лист, перец и соль за 30 минут до готовности.",
-      "Готовое мясо вынуть, остудить и нарезать тонкими ломтиками поперёк волокон.",
-      "Лук нарезать кольцами, ошпарить горячим бульоном, чтобы он стал мягким и ароматным.",
-      "Бульон процедить, довести до кипения и отварить в нём жайму Arzu 5–7 минут до готовности.",
-      "На большое блюдо выложить жайму, сверху — мясо и лук с бульоном.",
-      "Подавать горячим, бульон — отдельно в пиалах, посыпав свежей зеленью.",
-    ],
-  },
-  {
-    id: 2,
-    name: "Лазанья с жаймой",
-    image: recipeLasagna,
-    cookTime: "35 мин",
-    difficulty: "Лёгкий",
-    servings: "4 порции",
-    steps: [
-      "Приготовить соус болоньезе",
-      "Чередовать слои: соус, жайма, моцарелла",
-      "Запекать при 180°C в течение 25 минут",
-      "Дать остыть перед подачей",
-    ],
-    ingredients: [
-      "Жайма Arzu — 300 г",
-      "Фарш говяжий — 500 г",
-      "Томатный соус — 400 г",
-      "Лук репчатый — 1 шт.",
-      "Чеснок — 2 зубчика",
-      "Сыр моцарелла — 250 г",
-      "Сыр пармезан — 100 г",
-      "Соус бешамель — 300 мл",
-      "Оливковое масло, соль, перец, базилик",
-    ],
-    fullSteps: [
-      "Лук и чеснок мелко нарезать, обжарить на оливковом масле до золотистости.",
-      "Добавить фарш, обжарить до изменения цвета, посолить и поперчить.",
-      "Влить томатный соус, добавить базилик и тушить 15 минут на слабом огне.",
-      "Жайму Arzu отварить в подсоленной воде 3–4 минуты до состояния al dente.",
-      "В форму для запекания выложить слой бешамеля, затем жайму, соус болоньезе и моцареллу.",
-      "Повторить слои 2–3 раза, верхний слой посыпать пармезаном.",
-      "Запекать в разогретой до 180°C духовке 25 минут до золотистой корочки.",
-      "Дать постоять 10 минут перед подачей, чтобы лазанья сохранила форму при нарезке.",
-    ],
-  },
-  {
-    id: 3,
-    name: "Суп Лагман",
-    image: recipeLagman,
-    cookTime: "40 мин",
-    difficulty: "Средний",
-    servings: "4 порции",
-    steps: [
-      "Обжарить овощи с мясом",
-      "Добавить бульон и тушить",
-      "Отварить лапшу отдельно",
-      "Соединить и подавать горячим",
-    ],
-    ingredients: [
-      "Лапша Arzu — 400 г",
-      "Говядина или баранина — 500 г",
-      "Болгарский перец — 2 шт.",
-      "Морковь — 1 шт.",
-      "Лук репчатый — 1 шт.",
-      "Помидоры — 3 шт.",
-      "Чеснок — 3 зубчика",
-      "Зира, кориандр, паприка — по вкусу",
-      "Зелень (кинза, укроп) — для подачи",
-    ],
-    fullSteps: [
-      "Мясо нарезать кубиками и обжарить на сильном огне до золотистой корочки.",
-      "Добавить нарезанный лук и морковь, обжаривать 5 минут.",
-      "Положить болгарский перец и помидоры без кожицы, тушить ещё 5–7 минут.",
-      "Добавить специи (зиру, кориандр, паприку), чеснок, влить горячую воду или бульон.",
-      "Тушить на медленном огне 20–25 минут до мягкости мяса и насыщенного вкуса.",
-      "Лапшу Arzu отварить отдельно в подсоленной воде согласно инструкции на упаковке.",
-      "В глубокую тарелку выложить лапшу, залить мясной подливой с овощами.",
-      "Посыпать рубленой зеленью и подавать горячим.",
-    ],
-  },
-];
+import { ArrowUpRight, Clock, ChefHat, Users } from "lucide-react";
+import { recipes } from "@/data/recipes";
+import { localizedRecipe } from "@/lib/localized-content";
+import { localPath, ui, useLocale } from "@/lib/locale";
+import { CookingModePanel } from "@/components/CookingMode";
+import "./CatalogMotion.css";
 
 const RecipesSection = () => {
-  const [selectedRecipe, setSelectedRecipe] = useState<Recipe | null>(null);
+  const locale = useLocale();
+  const text = ui[locale];
+  const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
+  const [isCooking, setIsCooking] = useState(false);
+  const originalRecipe = recipes.find((recipe) => recipe.slug === selectedSlug);
+  const selectedRecipe = originalRecipe ? localizedRecipe(originalRecipe, locale) : null;
+  const localizedRecipes = recipes.map((recipe) => localizedRecipe(recipe, locale));
+  const reduceMotion = useReducedMotion();
+  const previewOpener = useRef<HTMLButtonElement | null>(null);
 
   return (
     <section id="recipes" className="section-padding bg-muted">
       <div className="container-wide">
         <div className="text-center mb-16">
           <span className="inline-block text-primary font-semibold text-sm uppercase tracking-widest mb-4">
-            Кулинарные идеи
+            {locale === "kk" ? "Ас дайындау идеялары" : "Кулинарные идеи"}
           </span>
           <h2 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-6">
-            Традиционные рецепты
+            {locale === "kk" ? "Дәстүрлі рецепттер" : "Традиционные рецепты"}
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Откройте для себя вкусные способы приготовления нашей продукции
-            с традиционными казахскими и международными рецептами.
+            {locale === "kk" ? "Өнімдерімізден қазақтың дәстүрлі және әлем асханаларының рецепттері бойынша дәмді тағамдар дайындаңыз." : "Откройте для себя вкусные способы приготовления нашей продукции с традиционными казахскими и международными рецептами."}
           </p>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {recipes.map((recipe, index) => (
-            <article
+          {localizedRecipes.map((recipe, index) => (
+            <motion.article
               key={recipe.id}
-              className="group bg-card rounded-2xl overflow-hidden shadow-soft card-hover"
-              style={{ animationDelay: `${index * 0.1}s` }}
+              initial={false}
+              whileInView={reduceMotion ? undefined : { opacity: [0.35, 1], y: [24, 0] }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.55, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="catalog-motion__card catalog-motion__recipe group bg-card rounded-2xl overflow-hidden shadow-soft"
             >
-              <div className="relative aspect-square overflow-hidden">
+              <div className="catalog-motion__recipe-stage relative aspect-square overflow-hidden">
                 <img
-                  src={recipe.image}
+                  {...getResponsiveImage(recipe.image)}
+                  sizes="(min-width: 1280px) 400px, (min-width: 1024px) 30vw, (min-width: 768px) 45vw, 90vw"
                   alt={recipe.name}
-                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                  loading="lazy"
+                  decoding="async"
+                  className="catalog-motion__recipe-photo w-full h-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4">
+                <div className="catalog-motion__recipe-caption absolute bottom-4 left-4 right-4">
                   <h3 className="text-2xl font-display font-bold text-card mb-2">
-                    {recipe.name}
+                    <a href={localPath(locale, `/recipes/${recipe.slug}/`)}>{recipe.name}</a>
                   </h3>
                   <div className="flex items-center gap-4 text-sm text-card/80">
                     <span className="flex items-center gap-1">
@@ -185,7 +84,8 @@ const RecipesSection = () => {
                   {recipe.steps.map((step, stepIndex) => (
                     <li
                       key={stepIndex}
-                      className="flex items-start gap-3 text-muted-foreground"
+                      className="catalog-motion__recipe-step flex items-start gap-3 text-muted-foreground"
+                      style={{ "--step-delay": `${stepIndex * 35}ms` } as CSSProperties}
                     >
                       <span className="w-6 h-6 rounded-full bg-primary/10 text-primary text-sm font-semibold flex items-center justify-center shrink-0">
                         {stepIndex + 1}
@@ -196,25 +96,31 @@ const RecipesSection = () => {
                 </ol>
                 <Button
                   variant="outline"
-                  onClick={() => setSelectedRecipe(recipe)}
-                  className="w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all"
+                  onClick={(event) => { previewOpener.current = event.currentTarget; setIsCooking(false); setSelectedSlug(recipe.slug); }}
+                  className="catalog-motion__button w-full border-primary text-primary hover:bg-primary hover:text-primary-foreground transition-all"
                 >
-                  Полный рецепт
+                  {locale === "kk" ? "Толық рецепт" : "Полный рецепт"}
+                  <ArrowUpRight className="catalog-motion__button-icon" size={17} aria-hidden="true" />
                 </Button>
               </div>
-            </article>
+            </motion.article>
           ))}
         </div>
       </div>
 
       <Dialog
         open={selectedRecipe !== null}
-        onOpenChange={(open) => !open && setSelectedRecipe(null)}
+        onOpenChange={(open) => { if (!open) { setSelectedSlug(null); setIsCooking(false); } }}
       >
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+        <DialogContent closeLabel={locale === "kk" ? "Жабу" : "Закрыть"} className={`arzu-cooking-preview catalog-motion__dialog catalog-motion__dialog--recipe ${isCooking ? "max-w-5xl" : "max-w-3xl"} max-h-[90vh] overflow-y-auto`} onCloseAutoFocus={(event) => {
+          if (previewOpener.current?.isConnected) {
+            event.preventDefault();
+            previewOpener.current.focus({ preventScroll: true });
+          }
+        }}>
           {selectedRecipe && (
             <>
-              <DialogHeader>
+              <DialogHeader className="catalog-motion__dialog-heading pr-10">
                 <DialogTitle className="text-3xl font-display font-bold text-foreground">
                   {selectedRecipe.name}
                 </DialogTitle>
@@ -234,24 +140,37 @@ const RecipesSection = () => {
                 </DialogDescription>
               </DialogHeader>
 
-              <div className="rounded-xl overflow-hidden mt-2">
+              <div className="flex flex-wrap items-center gap-3">
+                <Button type="button" aria-pressed={isCooking} onClick={() => setIsCooking(!isCooking)} className="h-auto whitespace-normal px-5 py-3">
+                  <ChefHat size={18} aria-hidden="true" />{isCooking ? (locale === "kk" ? "Рецептке оралу" : "К обзору рецепта") : (locale === "kk" ? "Қадамдап дайындау" : "Готовить пошагово")}
+                </Button>
+                <a href={localPath(locale, `/recipes/${selectedRecipe.slug}/`)} className="text-sm text-muted-foreground underline underline-offset-4">{locale === "kk" ? "Рецепт бетін ашу" : "Открыть страницу рецепта"}</a>
+              </div>
+
+              {isCooking ? <CookingModePanel key={selectedRecipe.slug} recipe={selectedRecipe} /> : <>
+              <p className="text-sm text-muted-foreground">{selectedRecipe.timingNote}</p>
+
+              <div className="catalog-motion__dialog-visual rounded-xl overflow-hidden mt-2">
                 <img
-                  src={selectedRecipe.image}
+                  {...getResponsiveImage(selectedRecipe.image)}
+                  sizes="(min-width: 768px) 700px, 90vw"
                   alt={selectedRecipe.name}
+                  decoding="async"
                   className="w-full h-64 object-cover"
                 />
               </div>
 
-              <div className="grid md:grid-cols-2 gap-8 mt-4">
+              <div className="catalog-motion__dialog-copy grid md:grid-cols-2 gap-8 mt-4">
                 <div>
                   <h4 className="text-xl font-display font-semibold text-foreground mb-4">
-                    Ингредиенты
+                    {text.ingredients}
                   </h4>
                   <ul className="space-y-2">
                     {selectedRecipe.ingredients.map((ingredient, idx) => (
                       <li
                         key={idx}
-                        className="flex items-start gap-2 text-sm text-muted-foreground"
+                        className="catalog-motion__dialog-item flex items-start gap-2 text-sm text-muted-foreground"
+                        style={{ "--item-delay": `${160 + idx * 25}ms` } as CSSProperties}
                       >
                         <span className="w-1.5 h-1.5 rounded-full bg-primary mt-2 shrink-0" />
                         {ingredient}
@@ -262,11 +181,11 @@ const RecipesSection = () => {
 
                 <div>
                   <h4 className="text-xl font-display font-semibold text-foreground mb-4">
-                    Приготовление
+                    {locale === "kk" ? "Дайындау" : "Приготовление"}
                   </h4>
                   <ol className="space-y-3">
                     {selectedRecipe.fullSteps.map((step, idx) => (
-                      <li key={idx} className="flex items-start gap-3">
+                      <li key={idx} className="catalog-motion__dialog-item flex items-start gap-3" style={{ "--item-delay": `${200 + idx * 35}ms` } as CSSProperties}>
                         <span className="w-7 h-7 rounded-full bg-primary text-primary-foreground text-sm font-semibold flex items-center justify-center shrink-0">
                           {idx + 1}
                         </span>
@@ -278,6 +197,7 @@ const RecipesSection = () => {
                   </ol>
                 </div>
               </div>
+              </>}
             </>
           )}
         </DialogContent>

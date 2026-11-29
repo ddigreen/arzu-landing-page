@@ -1,8 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap');
 
 @layer base {
   :root {
@@ -177,16 +177,15 @@
   }
 
   .btn-primary:hover {
-    @apply scale-105;
     box-shadow: var(--shadow-md);
   }
 
   .btn-secondary {
-    @apply bg-secondary text-secondary-foreground font-semibold px-6 py-3 rounded-lg transition-all duration-300;
+    @apply border border-primary/60 bg-transparent text-foreground font-semibold px-6 py-3 rounded-lg transition-colors duration-200;
   }
 
   .btn-secondary:hover {
-    @apply bg-secondary/90 scale-105;
+    @apply bg-primary/10 border-primary;
   }
 
   .section-padding {
@@ -291,3 +290,34 @@
     background-repeat: no-repeat;
   }
 }
+
+.business-contact, .localized-contact { background: hsl(var(--charcoal)); color: hsl(var(--card)); }
+.arzu-button, .btn-primary, .btn-secondary {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  transition: background-color .2s, color .2s, border-color .2s, box-shadow .25s, transform .25s cubic-bezier(.2,.7,.2,1);
+}
+.arzu-button::after, .btn-primary::after, .btn-secondary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(110deg, transparent 25%, #fff5 48%, transparent 72%);
+  transform: translateX(-140%);
+  transition: transform .65s cubic-bezier(.2,.7,.2,1);
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .arzu-button:not(:disabled):hover, .btn-primary:hover, .btn-secondary:hover { transform: translateY(-2px); }
+  .arzu-button:not(:disabled):hover::after, .btn-primary:hover::after, .btn-secondary:hover::after { transform: translateX(140%); }
+}
+.arzu-button:not(:disabled):focus-visible::after, .btn-primary:focus-visible::after, .btn-secondary:focus-visible::after { transform: translateX(140%); }
+.arzu-button:not(:disabled):active, .btn-primary:active, .btn-secondary:active { transform: translateY(1px) scale(.98); }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .arzu-reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .arzu-button, .btn-primary, .btn-secondary { transition: none; }
+  .arzu-button::after, .btn-primary::after, .btn-secondary::after { display: none; }
+  .arzu-button:not(:disabled):active, .btn-primary:hover, .btn-primary:active, .btn-secondary:active { transform: none; }
+}
+@media print { header, footer, .print\:hidden { display: none !important; } main { padding-top: 0 !important; } }

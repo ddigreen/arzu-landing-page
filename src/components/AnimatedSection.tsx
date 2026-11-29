@@ -13,7 +13,7 @@ const AnimatedSection = ({ children, className = "", delay = 0 }: Props) => {
   return (
     <div
       ref={ref}
-      className={`transition-all duration-700 ease-out ${
+      className={`arzu-reveal transition-all duration-700 ease-out ${
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
       } ${className}`}
       style={{ transitionDelay: `${delay}ms` }}

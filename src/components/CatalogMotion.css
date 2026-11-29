@@ -1,0 +1,62 @@
+.catalog-motion__category {
+  position: relative;
+  isolation: isolate;
+  min-height: 44px;
+  background: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+  transition: color .2s, background-color .2s;
+}
+.catalog-motion__category[aria-pressed="true"] { background: transparent; color: hsl(var(--primary-foreground)); }
+.catalog-motion__category:hover { color: hsl(var(--primary)); }
+.catalog-motion__category[aria-pressed="true"]:hover { color: hsl(var(--primary-foreground)); }
+.catalog-motion__category:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; }
+.catalog-motion__category-label { position: relative; z-index: 1; }
+.catalog-motion__category-indicator { position: absolute; inset: 0; z-index: 0; border-radius: inherit; background: hsl(var(--primary)); box-shadow: 0 4px 14px hsl(var(--primary) / .22); }
+.catalog-motion__grid { position: relative; }
+.catalog-motion__card { position: relative; border: 1px solid transparent; transition: translate .4s cubic-bezier(.22,1,.36,1), box-shadow .4s, border-color .3s; }
+.catalog-motion__product-stage { isolation: isolate; }
+.catalog-motion__product-stage::before { content: ""; position: absolute; z-index: -1; inset: 8%; border-radius: 50%; background: radial-gradient(ellipse at center, hsl(var(--primary) / .2), hsl(var(--primary) / .05) 48%, transparent 72%); opacity: .4; transform: scale(.8); transition: opacity .6s, transform .65s cubic-bezier(.22,1,.36,1); pointer-events: none; }
+.catalog-motion__pack { position: relative; filter: drop-shadow(0 6px 5px hsl(var(--foreground) / .04)); transform-origin: 50% 75%; transition: transform .65s cubic-bezier(.22,1,.36,1), filter .65s; }
+.catalog-motion__weight { transition: translate .5s cubic-bezier(.22,1,.36,1); }
+.catalog-motion__button { justify-content: space-between; }
+.catalog-motion__button-icon { flex-shrink: 0; transition: transform .3s cubic-bezier(.22,1,.36,1); }
+.catalog-motion__recipe-photo { transform: scale(1.015); transform-origin: 50% 65%; transition: transform .85s cubic-bezier(.22,1,.36,1); }
+.catalog-motion__recipe-caption { transition: translate .55s cubic-bezier(.22,1,.36,1); }
+.catalog-motion__recipe-step > span:first-child { transition: background-color .3s, color .3s, scale .35s; transition-delay: var(--step-delay, 0ms); }
+.catalog-motion__card:focus-within { translate: 0 -6px; border-color: hsl(var(--primary) / .35); box-shadow: 0 20px 45px -18px hsl(var(--foreground) / .22); }
+.catalog-motion__product:focus-within .catalog-motion__pack { transform: translateY(-9px) rotate(-2deg) scale(1.045); filter: drop-shadow(0 18px 12px hsl(var(--foreground) / .12)); }
+.catalog-motion__product:focus-within .catalog-motion__product-stage::before { opacity: 1; transform: scale(1.15); }
+.catalog-motion__product:focus-within .catalog-motion__weight { translate: 0 -4px; }
+.catalog-motion__recipe:focus-within .catalog-motion__recipe-photo { transform: scale(1.075) translateY(-1%); }
+.catalog-motion__recipe:focus-within .catalog-motion__recipe-caption { translate: 0 -7px; }
+.catalog-motion__recipe:focus-within .catalog-motion__recipe-step > span:first-child { background: hsl(var(--primary) / .2); color: hsl(var(--foreground)); scale: 1.06; }
+.catalog-motion__button:focus-visible .catalog-motion__button-icon { transform: translate(2px, -2px); }
+.catalog-motion__dialog[data-state="open"] .catalog-motion__dialog-heading { animation: arzu-catalog-copy-in .45s ease-out .06s backwards; }
+.catalog-motion__dialog[data-state="open"] .catalog-motion__dialog-visual { animation: arzu-catalog-visual-in .6s cubic-bezier(.22,1,.36,1) .1s backwards; }
+.catalog-motion__dialog--product[data-state="open"] .catalog-motion__dialog-visual img { animation: arzu-catalog-unpack .7s cubic-bezier(.22,1,.36,1) .08s backwards; }
+.catalog-motion__dialog--recipe[data-state="open"] .catalog-motion__dialog-visual img { animation: arzu-catalog-recipe-in .8s cubic-bezier(.22,1,.36,1) .08s backwards; }
+.catalog-motion__dialog[data-state="open"] .catalog-motion__dialog-copy { animation: arzu-catalog-copy-in .5s ease-out .16s backwards; }
+.catalog-motion__dialog[data-state="open"] .catalog-motion__dialog-specs > div { animation: arzu-catalog-copy-in .45s ease-out .2s backwards; }
+.catalog-motion__dialog[data-state="open"] .catalog-motion__dialog-specs > div:nth-child(2) { animation-delay: .25s; }
+.catalog-motion__dialog[data-state="open"] .catalog-motion__dialog-specs > div:nth-child(3) { animation-delay: .3s; }
+.catalog-motion__dialog[data-state="open"] .catalog-motion__dialog-specs > div:nth-child(4) { animation-delay: .35s; }
+.catalog-motion__dialog[data-state="open"] .catalog-motion__dialog-item { animation: arzu-catalog-copy-in .4s ease-out var(--item-delay, .16s) backwards; }
+@media (hover: hover) and (pointer: fine) {
+  .catalog-motion__card:hover { translate: 0 -6px; border-color: hsl(var(--primary) / .35); box-shadow: 0 20px 45px -18px hsl(var(--foreground) / .22); }
+  .catalog-motion__product:hover .catalog-motion__pack { transform: translateY(-9px) rotate(-2deg) scale(1.045); filter: drop-shadow(0 18px 12px hsl(var(--foreground) / .12)); }
+  .catalog-motion__product:hover .catalog-motion__product-stage::before { opacity: 1; transform: scale(1.15); }
+  .catalog-motion__product:hover .catalog-motion__weight { translate: 0 -4px; }
+  .catalog-motion__recipe:hover .catalog-motion__recipe-photo { transform: scale(1.075) translateY(-1%); }
+  .catalog-motion__recipe:hover .catalog-motion__recipe-caption { translate: 0 -7px; }
+  .catalog-motion__recipe:hover .catalog-motion__recipe-step > span:first-child { background: hsl(var(--primary) / .2); color: hsl(var(--foreground)); scale: 1.06; }
+  .catalog-motion__button:hover .catalog-motion__button-icon { transform: translate(2px, -2px); }
+}
+@keyframes arzu-catalog-copy-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes arzu-catalog-visual-in { from { opacity: .3; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes arzu-catalog-unpack { from { opacity: .4; transform: translateY(18px) rotate(-5deg) scale(.91); } to { opacity: 1; transform: translateY(0) rotate(0) scale(1); } }
+@keyframes arzu-catalog-recipe-in { from { transform: scale(1.08); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .catalog-motion__category, .catalog-motion__card, .catalog-motion__card *, .catalog-motion__card *::before, .catalog-motion__dialog *, .catalog-motion__dialog::before { animation: none !important; transition: none !important; }
+  .catalog-motion__card, .catalog-motion__pack, .catalog-motion__weight, .catalog-motion__recipe-photo, .catalog-motion__recipe-caption, .catalog-motion__button-icon { translate: none !important; transform: none !important; }
+  .catalog-motion__recipe-step > span:first-child { scale: 1 !important; }
+}

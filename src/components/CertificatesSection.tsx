@@ -1,38 +1,58 @@
 import { Award, ShieldCheck, Globe } from "lucide-react";
+import { contact } from "@/config/contact";
+import { useLocale } from "@/lib/locale";
 
 const certificates = [
   {
     icon: ShieldCheck,
-    title: "ISO 9001-2009",
-    description: "Международный стандарт системы менеджмента качества",
+    title: "СТ РК ИСО 9001-2009",
+    description: "Менеджмент качества — указан в официальном профиле компании",
+    descriptionKk: "Сапа менеджменті — компанияның ресми профилінде көрсетілген",
   },
   {
     icon: Award,
-    title: "ISO 22000-2005",
-    description: "Безопасность пищевой продукции на всех этапах производства",
+    title: "ИСО 22000-2005",
+    description: "Безопасность пищевой продукции / ХАССП — указан в профиле компании",
+    descriptionKk: "Тамақ өнімдерінің қауіпсіздігі / ХАССП — компания профилінде көрсетілген",
   },
   {
     icon: Globe,
-    title: "ISO 18000",
-    description: "Международная система охраны труда и безопасности",
+    title: "MS 1500-2004",
+    description: "Халал — указан в официальном профиле компании",
+    descriptionKk: "Халал — компанияның ресми профилінде көрсетілген",
   },
 ];
 
 const CertificatesSection = () => {
+  const isKazakh = useLocale() === "kk";
   return (
     <section id="certificates" className="section-padding bg-background">
       <div className="container-wide">
         <div className="text-center mb-16">
           <span className="inline-block text-primary font-semibold text-sm uppercase tracking-widest mb-4">
-            Гарантия качества
+            {isKazakh ? "Сапа құжаттары" : "Документы о качестве"}
           </span>
           <h2 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-6">
-            Сертификаты и стандарты
+            {isKazakh ? "Сертификаттар мен стандарттар" : "Сертификаты и стандарты"}
           </h2>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Качество продукции Arzu подтверждено международными сертификатами
-            и многолетним доверием наших покупателей
+            {isKazakh
+              ? "Ресми экспорт каталогында компания стандарттары туралы мәлімет берілген. Сіздің жеткізіліміңізге қатысты қолданыстағы сертификаттар мен декларацияларды өндірушіден сұрауға болады."
+              : "В официальном экспортном каталоге приведены сведения о стандартах компании. Актуальные сертификаты и декларации для вашей поставки можно запросить у производителя."}
           </p>
+          <a
+            href="https://export.bgov.kz/ru/exporter/724/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-block mt-4 text-primary underline underline-offset-4"
+          >
+            {isKazakh ? "Buy From Kazakhstan каталогындағы «Та-Мак» ЖШС профилі" : "Профиль ТОО «Та-Мак» в каталоге Buy From Kazakhstan"}
+          </a>
+        </div>
+        <div className="mt-8 text-center">
+          <a href={contact.emailHref} className="inline-block text-primary font-semibold underline underline-offset-4">
+            {isKazakh ? "Қолданыстағы құжаттарды сұрау" : "Запросить актуальные документы"}
+          </a>
         </div>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -52,7 +72,7 @@ const CertificatesSection = () => {
                   {cert.title}
                 </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
-                  {cert.description}
+                  {isKazakh ? cert.descriptionKk : cert.description}
                 </p>
               </div>
             </div>

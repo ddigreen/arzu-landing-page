@@ -1,73 +1,39 @@
-# Welcome to your Lovable project
+# АРЗУ — сайт ТОО «Та-Мак»
 
-## Project info
+React, TypeScript, Vite, Tailwind CSS и shadcn/ui. Сайт собирается в статические страницы на русском и казахском языках. Серверная функция Supabase принимает обращения и отправляет уведомления через Resend.
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+## Локальная работа
 
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Требуется Node.js 22.18+ или 24+.
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
-
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
+npm ci
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+Публичные настройки Supabase задаются в переменных `VITE_SUPABASE_URL` и `VITE_SUPABASE_PUBLISHABLE_KEY`. Серверные ключи нельзя помещать в переменные `VITE_*` или Git. Для тестовых отправок использовать локальный backend.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Проверки и сборка
 
-**Use GitHub Codespaces**
+```sh
+npm run typecheck
+npm run lint
+npm test
+deno check --node-modules-dir=none supabase/functions/contact-request/index.ts
+npm run build
+npm run test:site
+npm run preview
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+`dist/` содержит 38 страниц, страницу 404, карту сайта и CSV ассортимента без цен. `dist-ssr/` используется только во время сборки. GitHub Actions запускает проверки и сохраняет `dist/` как артефакт.
 
-## What technologies are used for this project?
+Основные адреса: `/`, `/products/`, `/products/zhaima-300/`, `/recipes/`, `/recipes/beshbarmak/`, `/business/`. Казахская версия использует префикс `/kk/`. Контакты находятся в `src/config/contact.ts`, продукция и рецепты — в `src/data/`.
 
-This project is built with:
+## Публикация и источники
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+- [Включение формы, серверные настройки и проверка доставки](docs/contact-form-setup.md).
+- [Порядок публикации и маршрутизация статического хостинга](docs/deployment.md).
+- [Проверенные сведения о продукции, наградах и документах](docs/content-sources.md).
+- [Генерация адаптивных изображений и сравнение размеров файлов](docs/image-optimization.md).
 
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Наличие исходного кода функции не означает, что приём заявок включён на действующем сайте. Сначала применяются серверная миграция, секреты и функция, проверяется доставка письма, затем публикуется frontend.

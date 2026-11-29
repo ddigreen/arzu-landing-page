@@ -3,55 +3,117 @@ import {
   Award,
   Cpu,
   MapPin,
-  Phone,
   Shield,
   Trophy,
 } from "lucide-react";
+import { contact } from "@/config/contact";
+import { ui, useLocale } from "@/lib/locale";
 
-const features = [
-  {
-    icon: Calendar,
-    title: "Основана в 2002 году",
+const featuresByLocale = {
+  ru: [
+    {
+      icon: Calendar,
+      title: "Основана в 2002 году",
+      description:
+        "Более 20 лет опыта в производстве высококачественных макаронных изделий для казахстанских семей.",
+    },
+    {
+      icon: Cpu,
+      title: "Современные технологии",
+      description:
+        "Итальянское оборудование последнего поколения в сочетании с традиционными рецептами.",
+    },
+    {
+      icon: Award,
+      title: "Признанное качество",
+      description:
+        "ТОО «Та-Мак» отмечено на конкурсе-выставке «Лучший товар Казахстана» в 2015 году.",
+    },
+  ],
+  kk: [
+    {
+      icon: Calendar,
+      title: "2002 жылы құрылған",
+      description:
+        "Қазақстандық отбасыларға арналған сапалы макарон өнімдерін өндіруде 20 жылдан астам тәжірибе.",
+    },
+    {
+      icon: Cpu,
+      title: "Заманауи технологиялар",
+      description:
+        "Дәстүрлі рецептуралармен үйлескен соңғы буын италиялық жабдықтар.",
+    },
+    {
+      icon: Award,
+      title: "Мойындалған сапа",
+      description:
+        "«Та-Мак» ЖШС 2015 жылы «Қазақстанның үздік тауары» көрме-байқауында марапатталған.",
+    },
+  ],
+};
+
+const content = {
+  ru: {
+    eyebrow: "О компании ТОО «Та-Мак»",
+    title: "Качество, которому доверяют",
     description:
-      "Более 20 лет опыта в производстве высококачественных макаронных изделий для казахстанских семей.",
+      "ТОО «Та-Мак» — ведущий производитель макаронных изделий в Казахстане. Фабрика «Арзу-Астау» основана в 2002 году и входит в группу компаний «Та-Мак». Наша миссия — сохранять народные традиции, создавая качественный продукт по доступной цене.",
+    details: "Реквизиты компании",
+    address: "Адрес:",
+    region: "Республика Казахстан, Жамбылская обл.,",
+    phone: "Телефон:",
+    founded: "Год основания:",
+    standards: "Стандарты и награды",
+    standardsIntro: "Стандарты, перечисленные в",
+    exporter: "официальном профиле экспортёра",
+    documents: "Актуальные документы предоставляются по запросу.",
+    awardIntro: "Лауреат конкурса-выставки",
+    award: "«Лучший товар Казахстана»",
+    awardYear: "2015 год.",
   },
-  {
-    icon: Cpu,
-    title: "Современные технологии",
+  kk: {
+    eyebrow: "«Та-Мак» ЖШС туралы",
+    title: "Сенімге ие сапа",
     description:
-      "Итальянское оборудование последнего поколения в сочетании с традиционными рецептами.",
+      "«Та-Мак» ЖШС — Қазақстандағы макарон өнімдерін өндіруші кәсіпорын. «Арзу-Астау» фабрикасы 2002 жылы құрылған және «Та-Мак» компаниялар тобына кіреді. Біздің мақсатымыз — қолжетімді бағамен сапалы өнім жасап, халықтың дәстүрін сақтау.",
+    details: "Компания деректемелері",
+    address: "Мекенжай:",
+    region: "Қазақстан Республикасы, Жамбыл облысы,",
+    phone: "Телефон:",
+    founded: "Құрылған жылы:",
+    standards: "Стандарттар мен марапаттар",
+    standardsIntro: "Стандарттар туралы мәлімет",
+    exporter: "экспорттаушының ресми парақшасында берілген",
+    documents: "Өзекті құжаттар сұрау бойынша ұсынылады.",
+    awardIntro: "Көрме-байқаудың лауреаты —",
+    award: "«Қазақстанның үздік тауары»",
+    awardYear: "2015 жыл.",
   },
-  {
-    icon: Award,
-    title: "Признанное качество",
-    description:
-      "Сертификаты ISO 9001 и ISO 22000, дипломант премии «Алтын Сапа» — гарантия высочайшего стандарта продукции.",
-  },
-];
+};
 
 const certificates = [
   "ISO 9001-2009",
   "ISO 22000-2005",
   "MS 1500-2004",
-  "ISO 18000",
 ];
 
 const AboutSection = () => {
+  const locale = useLocale();
+  const copy = content[locale];
+  const features = featuresByLocale[locale];
+
   return (
     <section id="about" className="section-padding bg-muted">
       <div className="container-wide">
         <div className="text-center mb-16">
           <span className="inline-block text-primary font-semibold text-sm uppercase tracking-widest mb-4">
-            О компании ТОО «Та-Мак»
+            {copy.eyebrow}
           </span>
           <h2 className="text-4xl md:text-5xl font-display font-bold text-foreground mb-6">
-            Качество, которому доверяют
+            {copy.title}
           </h2>
           <p className="text-lg text-muted-foreground max-w-3xl mx-auto">
-            ТОО «Та-Мак» — ведущий производитель макаронных изделий в Казахстане.
-            Фабрика «Арзу-Астау» основана в 2002 году и входит в группу компаний
-            «Та-Мак». Наша миссия — сохранять народные традиции, создавая
-            качественный продукт по доступной цене.
+            {copy.description}
           </p>
         </div>
 
@@ -75,35 +137,35 @@ const AboutSection = () => {
           ))}
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-12">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           <div className="bg-card rounded-2xl p-8 shadow-soft">
             <h3 className="text-2xl font-display font-semibold text-foreground mb-6 flex items-center gap-3">
               <MapPin className="w-6 h-6 text-primary" />
-              Реквизиты компании
+              {copy.details}
             </h3>
             <ul className="space-y-4">
-              <li className="flex items-start gap-3">
-                <span className="font-semibold text-foreground min-w-32">
-                  Адрес:
+              <li className="flex flex-col sm:flex-row items-start gap-2 sm:gap-3">
+                <span className="font-semibold text-foreground sm:min-w-32">
+                  {copy.address}
                 </span>
                 <span className="text-muted-foreground">
-                  Республика Казахстан, Жамбылская обл., г. Тараз, ул. Сорокина, 1В
+                  {copy.region} {ui[locale].address}
                 </span>
               </li>
-              <li className="flex items-start gap-3">
-                <span className="font-semibold text-foreground min-w-32">
-                  Телефон:
+              <li className="flex flex-col sm:flex-row items-start gap-2 sm:gap-3">
+                <span className="font-semibold text-foreground sm:min-w-32">
+                  {copy.phone}
                 </span>
                 <a
-                  href="tel:+77769189723"
+                  href={contact.phoneHref}
                   className="text-primary hover:underline"
                 >
-                  +7 (776) 918-97-23
+                  {contact.phoneDisplay}
                 </a>
               </li>
-              <li className="flex items-start gap-3">
-                <span className="font-semibold text-foreground min-w-32">
-                  Год основания:
+              <li className="flex flex-col sm:flex-row items-start gap-2 sm:gap-3">
+                <span className="font-semibold text-foreground sm:min-w-32">
+                  {copy.founded}
                 </span>
                 <span className="text-muted-foreground">2002</span>
               </li>
@@ -113,8 +175,14 @@ const AboutSection = () => {
           <div className="bg-card rounded-2xl p-8 shadow-soft">
             <h3 className="text-2xl font-display font-semibold text-foreground mb-6 flex items-center gap-3">
               <Shield className="w-6 h-6 text-primary" />
-              Сертификаты и награды
+              {copy.standards}
             </h3>
+            <p className="text-sm text-muted-foreground mb-4">
+              {copy.standardsIntro}{" "}
+              <a href="https://export.bgov.kz/ru/exporter/724/" target="_blank" rel="noopener noreferrer" className="text-primary underline underline-offset-4">
+                {copy.exporter}
+              </a>. {copy.documents}
+            </p>
             <div className="flex flex-wrap gap-3 mb-6">
               {certificates.map((cert) => (
                 <span
@@ -128,8 +196,9 @@ const AboutSection = () => {
             <div className="flex items-center gap-3 p-4 bg-accent/50 rounded-xl">
               <Trophy className="w-8 h-8 text-primary shrink-0" />
               <p className="text-muted-foreground text-sm">
-                Дипломант <strong className="text-foreground">«Алтын Сапа»</strong>,
-                лауреат республиканских и областных конкурсов качества.
+                <a href="https://altynsapa.kz/ru/node/112" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                  {copy.awardIntro} <strong className="text-foreground">{copy.award}</strong>, {copy.awardYear}
+                </a>
               </p>
             </div>
           </div>

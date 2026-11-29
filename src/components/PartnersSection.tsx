@@ -1,4 +1,5 @@
 import { Building2 } from "lucide-react";
+import { useLocale } from "@/lib/locale";
 
 const partners = [
   { name: "Small", type: "Розница" },
@@ -11,19 +12,21 @@ const partners = [
 ];
 
 const PartnersSection = () => {
+  const isKazakh = useLocale() === "kk";
   return (
     <section id="partners" className="section-padding bg-charcoal text-card">
       <div className="container-wide">
         <div className="text-center mb-16">
           <span className="inline-block text-primary font-semibold text-sm uppercase tracking-widest mb-4">
-            Нам доверяют
+            {isKazakh ? "Бізге сенім артады" : "Нам доверяют"}
           </span>
           <h2 className="text-4xl md:text-5xl font-display font-bold mb-6">
-            Наши партнёры
+            {isKazakh ? "Біздің серіктестер" : "Наши партнёры"}
           </h2>
           <p className="text-lg text-card/70 max-w-2xl mx-auto">
-            Мы сотрудничаем с ведущими ритейлерами и дистрибьюторами Казахстана,
-            чтобы наша продукция была на вашем столе.
+            {isKazakh
+              ? "Өнімдеріміз сіздің дастарқаныңызда болуы үшін Қазақстанның жетекші сауда желілерімен және дистрибьюторларымен жұмыс істейміз."
+              : "Мы сотрудничаем с ведущими ритейлерами и дистрибьюторами Казахстана, чтобы наша продукция была на вашем столе."}
           </p>
         </div>
 
@@ -41,7 +44,7 @@ const PartnersSection = () => {
                 <h3 className="font-semibold text-card group-hover:text-primary transition-colors">
                   {partner.name}
                 </h3>
-                <p className="text-sm text-card/60">{partner.type}</p>
+                <p className="text-sm text-card/60">{isKazakh ? "Бөлшек сауда" : partner.type}</p>
               </div>
             </div>
           ))}

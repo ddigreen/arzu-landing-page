@@ -20,7 +20,7 @@ const ScrollProgress = () => {
       aria-hidden="true"
     >
       <div
-        className="h-full bg-gradient-to-r from-primary via-primary to-secondary transition-[width] duration-150 ease-out shadow-[0_0_10px_hsl(var(--primary)/0.6)]"
+        className="h-full bg-primary transition-[width] duration-150 ease-out motion-reduce:transition-none"
         style={{ width: `${progress}%` }}
       />
     </div>
