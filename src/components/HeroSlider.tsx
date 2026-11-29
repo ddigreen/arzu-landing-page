@@ -68,6 +68,7 @@ const HeroSlider = () => {
     : slides;
   const copy = locale === "kk" ? {
     heading: "АРЗУ — жайма, кеспе және ұн",
+    brandLead: "Тараздан жайма, кеспе, макарон және ұн",
     imageAlt: "АРЗУ — ұлттық дастарқан өнері",
     since: "2002 жылдан бері",
     products: "Өнімдеріміз",
@@ -79,6 +80,7 @@ const HeroSlider = () => {
     slide: (index: number) => `${index + 1}-слайд`,
   } : {
     heading: "АРЗУ — жайма, лапша и мука",
+    brandLead: "Жайма, лапша, макароны и мука из Тараза",
     imageAlt: "АРЗУ — искусство национального застолья",
     since: "С 2002 года",
     products: "Наша продукция",
@@ -160,6 +162,26 @@ const HeroSlider = () => {
     document.getElementById(id)?.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
   };
 
+  const actions = (
+    <div className="arzu-hero__actions flex flex-col sm:flex-row items-center justify-center gap-4">
+      <button
+        className="btn-primary text-lg px-8 py-4"
+        onClick={() => scrollToSection("products")}
+      >
+        {copy.products}
+      </button>
+      <button
+        className="text-lg px-8 py-4 border border-card/30 rounded-lg text-card hover:bg-card/10 backdrop-blur-sm transition-all"
+        onClick={() => scrollToSection("about")}
+      >
+        {copy.details}
+      </button>
+      <a href="#contact-form" className="arzu-hero__contact">
+        {copy.contact}
+      </a>
+    </div>
+  );
+
   return (
     <section
       ref={sectionRef}
@@ -176,7 +198,7 @@ const HeroSlider = () => {
             index === currentSlide ? "opacity-100 z-10" : "opacity-0 z-0"
           }`}
         >
-          <div className="absolute inset-0">
+          <div className={`absolute inset-0${slide.hideText ? " arzu-hero__layer--brand" : ""}`}>
             {index === 0 && isMobile && (
               <img
                 {...getResponsiveImage(slide.image)}
@@ -203,6 +225,18 @@ const HeroSlider = () => {
             )}
             {!slide.hideText && (
               <div className="absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/50 to-charcoal/80" />
+            )}
+            {/* Phones only: the wide signboard cannot fill a portrait screen, so the
+                free space below it carries the same calls to action as other slides. */}
+            {index === currentSlide && slide.hideText && (
+              <div key={cycle} className="arzu-hero__brand-copy">
+                <div className="arzu-hero__badge inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/20 backdrop-blur-sm border border-primary/30">
+                  <span className="arzu-hero__badge-dot w-2 h-2 rounded-full bg-primary" />
+                  <span className="text-sm font-medium text-primary">{copy.since}</span>
+                </div>
+                <p className="arzu-hero__brand-lead">{copy.brandLead}</p>
+                {actions}
+              </div>
             )}
           </div>
 
@@ -232,23 +266,7 @@ const HeroSlider = () => {
                     {slide.description}
                   </p>
 
-                  <div className="arzu-hero__actions flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <button
-                      className="btn-primary text-lg px-8 py-4"
-                      onClick={() => scrollToSection("products")}
-                    >
-                      {copy.products}
-                    </button>
-                    <button
-                      className="text-lg px-8 py-4 border border-card/30 rounded-lg text-card hover:bg-card/10 backdrop-blur-sm transition-all"
-                      onClick={() => scrollToSection("about")}
-                    >
-                      {copy.details}
-                    </button>
-                    <a href="#contact-form" className="arzu-hero__contact">
-                      {copy.contact}
-                    </a>
-                  </div>
+                  {actions}
                 </div>
               </div>
             </div>
