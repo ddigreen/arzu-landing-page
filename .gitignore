@@ -12,9 +12,10 @@ dist
 dist-ssr
 *.local
 *.tsbuildinfo
-supabase/functions/.env
-supabase/functions/.env.*
-!supabase/functions/.env.example
+.env
+.env.*
+!.env.example
+.vercel/
 
 # Editor directories and files
 .vscode/*

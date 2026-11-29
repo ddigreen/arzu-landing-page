@@ -102,7 +102,7 @@ export default function BusinessRequestBuilder({ initialProductSlug, onPrepare }
         <p className="business-builder__note">{copy.volumeNote}</p>
         <label className="business-builder__comment">{copy.note}<textarea value={details.note} onChange={(event) => updateDetails("note", event.target.value)} maxLength={180} rows={3} placeholder={copy.notePlaceholder} /></label>
       </>}
-      {step === 2 && <div className="business-builder__review"><div className="business-builder__review-heading"><CheckCheck size={22} aria-hidden="true" /><div><h4>{copy.summary}</h4><p>{copy.summaryNote}</p></div></div>{draft.ok && <><pre>{draft.message}</pre><p className="business-builder__character-count">{draft.message.length} / 1000 {copy.characters}</p></>}</div>}
+      {step === 2 && <div className="business-builder__review"><div className="business-builder__review-heading"><CheckCheck size={22} aria-hidden="true" /><div><h4>{copy.summary}</h4><p>{copy.summaryNote}</p></div></div>{draft.ok && <><pre>{draft.message}</pre><p className="business-builder__character-count">{draft.message.length} / 2000 {copy.characters}</p></>}</div>}
       {error && <p className="business-builder__error" role="alert">{error.message}</p>}
       {transferred && <p className="business-builder__success" role="status">{copy.transferred}</p>}
       <div className="business-builder__footer">{step > 0 ? <button type="button" className="business-builder__back" onClick={() => goToStep(step - 1)}><ArrowLeft size={16} aria-hidden="true" />{step === 2 ? copy.edit : copy.back}</button> : <p className="business-builder__note">{copy.noSend}</p>}
