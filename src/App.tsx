@@ -1,7 +1,4 @@
 import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
@@ -15,15 +12,13 @@ import Seo from "./components/Seo";
 import { getPageMetadata } from "./lib/page-metadata";
 import { useLocation } from "react-router-dom";
 
-const queryClient = new QueryClient();
-
 function PageSeo() { return <Seo metadata={getPageMetadata(useLocation().pathname)} />; }
 
+// Lovable's template also mounted react-query, a tooltip provider and a second
+// toast library (sonner); none of them is used, so they no longer ship to visitors.
 export const AppShell = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
+  <>
       <Toaster />
-      <Sonner />
       <PageSeo />
         <Routes>
           <Route path="/" element={<Index />} />
@@ -41,8 +36,7 @@ export const AppShell = () => (
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>
-    </TooltipProvider>
-  </QueryClientProvider>
+  </>
 );
 
 const App = () => <BrowserRouter><AppShell /></BrowserRouter>;

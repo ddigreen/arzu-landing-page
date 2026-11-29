@@ -92,6 +92,7 @@ const HeroSlider = () => {
   };
   const [currentSlide, setCurrentSlide] = useState(0);
   const [loadedSlides, setLoadedSlides] = useState<number[]>([0]);
+  const [pageLoaded, setPageLoaded] = useState(false);
   const [cycle, setCycle] = useState(0);
   const [isInView, setIsInView] = useState(true);
   const [isPageVisible, setIsPageVisible] = useState(true);
@@ -128,13 +129,20 @@ const HeroSlider = () => {
   }, []);
 
   useEffect(() => {
-    // Also mount the next slide's photo (hidden, lazy) so it is ready before the
-    // crossfade instead of fading in from a grey background.
-    const next = (currentSlide + 1) % slides.length;
-    setLoadedSlides((previous) => [currentSlide, next].every((index) => previous.includes(index))
+    if (document.readyState === "complete") { setPageLoaded(true); return; }
+    const onLoad = () => setPageLoaded(true);
+    window.addEventListener("load", onLoad, { once: true });
+    return () => window.removeEventListener("load", onLoad);
+  }, []);
+
+  useEffect(() => {
+    // Once the page has loaded (so it never competes with the first screen), also
+    // mount the next slide's photo (hidden, lazy) so the crossfade lands on a ready image.
+    const wanted = pageLoaded ? [currentSlide, (currentSlide + 1) % slides.length] : [currentSlide];
+    setLoadedSlides((previous) => wanted.every((index) => previous.includes(index))
       ? previous
-      : [...new Set([...previous, currentSlide, next])]);
-  }, [currentSlide]);
+      : [...new Set([...previous, ...wanted])]);
+  }, [currentSlide, pageLoaded]);
 
   const nextSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev + 1) % slides.length);
@@ -205,7 +213,7 @@ const HeroSlider = () => {
             {slide.hideText && (
               <img
                 {...getResponsiveImage(slide.image)}
-                sizes="100vw"
+                sizes="300px"
                 alt=""
                 aria-hidden="true"
                 className="arzu-hero__brand-backdrop absolute inset-0 w-full h-full object-cover scale-110 blur-xl md:hidden"
@@ -216,7 +224,7 @@ const HeroSlider = () => {
             {(index === currentSlide || loadedSlides.includes(index)) && (
               <img
                 {...getResponsiveImage(slide.image)}
-                sizes={slide.hideText ? `(max-width: 767px) 100vw, ${getCoverImageSizes(slide.image)}` : getCoverImageSizes(slide.image)}
+                sizes={slide.hideText ? `(max-width: 767px) 300px, ${getCoverImageSizes(slide.image)}` : getCoverImageSizes(slide.image)}
                 alt={slide.hideText ? copy.imageAlt : ""}
                 key={index === currentSlide ? `active-${cycle}` : `resting-${index}`}
                 className={`relative w-full h-full object-center ${slide.hideText ? "arzu-hero__brand object-contain md:object-cover" : "arzu-hero__photo object-cover"}`}
@@ -246,6 +254,7 @@ const HeroSlider = () => {
                     sizes="300px"
                     alt={copy.imageAlt}
                     className="arzu-hero__emblem"
+                    loading="lazy"
                     decoding="async"
                   />
                   <p className="arzu-hero__description text-card/80 max-w-2xl mx-auto font-light">
