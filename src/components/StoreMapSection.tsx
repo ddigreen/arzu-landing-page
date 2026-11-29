@@ -5,10 +5,11 @@ import { ArrowUpRight, X } from "lucide-react";
 import { COUNTRY_MAPS } from "@/data/countryMaps";
 import {
   cities, countryFlags, countryNames, countryShort, countryNamesKk, countryShortKk,
-  cityNamesKk, totalCountries, totalPartners, totalOutlets, type CountryCode, type City,
+  cityNamesKk, totalCountries, uniquePartnerCount, totalOutlets, type CountryCode, type City,
 } from "@/data/store-network";
 import { contact } from "@/config/contact";
 import { useLocale } from "@/lib/locale";
+import { ruPlural } from "@/lib/plural";
 import "./StoreMapSection.css";
 
 const copyByLocale = {
@@ -72,7 +73,8 @@ export default function StoreMapSection() {
   const reduceMotion = useReducedMotion();
   const filteredCities = cities.filter((city) => city.country === activeCountry);
   const map = COUNTRY_MAPS[activeCountry];
-  const format = (value: number) => value.toLocaleString(isKazakh ? "kk-KZ" : "ru-RU");
+  // Same thousands separator in both languages; see StrategySection for why not kk-KZ.
+  const format = (value: number) => value.toLocaleString("ru-RU");
   const locationCount = (count: number) => {
     if (isKazakh) return `${count} ${copy.locations}`;
     const label = count % 100 >= 11 && count % 100 <= 14 ? "локаций"
@@ -176,7 +178,7 @@ export default function StoreMapSection() {
               <dl>{selectedCity.partners.map((partner) => <div key={partner.name}><dt>{partner.name}</dt><dd>{isKazakh ? partner.outlets.replace("маркета", "дүкен") : partner.outlets}</dd></div>)}</dl>
             </div>
           </article>
-          <div className="arzu-network__totals"><span><strong>{totalCountries}</strong> {copy.countries}</span><span>{locationCount(cities.length)}</span><span><strong>{totalPartners}</strong> {copy.partnerCount}</span><span><strong>{format(totalOutlets)}</strong> {copy.coverage}</span></div>
+          <div className="arzu-network__totals"><span><strong>{totalCountries}</strong> {isKazakh ? copy.countries : ruPlural(totalCountries, ["страна", "страны", "стран"])}</span><span>{locationCount(cities.length)}</span><span><strong>{uniquePartnerCount}</strong> {isKazakh ? copy.partnerCount : ruPlural(uniquePartnerCount, ["партнёр", "партнёра", "партнёров"])}</span><span><strong>{format(totalOutlets)}</strong> {copy.coverage}</span></div>
           <p className="arzu-network__source">{copy.source} {copy.availability}</p>
         </div>
       </div>

@@ -274,7 +274,6 @@ const HeroSlider = () => {
       </button>
 
       <div className="arzu-hero__pagination" role="group" aria-label={copy.controls}>
-        <span className="arzu-hero__counter" aria-hidden="true">{String(currentSlide + 1).padStart(2, "0")}<span>/ {String(slides.length).padStart(2, "0")}</span></span>
         <div className="arzu-hero__dots">
           {slides.map((_, index) => (
             <button

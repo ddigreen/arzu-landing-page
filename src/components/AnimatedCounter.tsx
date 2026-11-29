@@ -4,9 +4,10 @@ interface Props {
   end: number;
   suffix?: string;
   duration?: number;
+  format?: (value: number) => string;
 }
 
-const AnimatedCounter = ({ end, suffix = "", duration = 2000 }: Props) => {
+const AnimatedCounter = ({ end, suffix = "", duration = 2000, format = String }: Props) => {
   const [count, setCount] = useState(end);
   const [hasAnimated, setHasAnimated] = useState(false);
   const ref = useRef<HTMLSpanElement>(null);
@@ -36,7 +37,7 @@ const AnimatedCounter = ({ end, suffix = "", duration = 2000 }: Props) => {
 
   return (
     <span ref={ref}>
-      {count}{suffix}
+      {format(count)}{suffix}
     </span>
   );
 };

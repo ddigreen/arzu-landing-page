@@ -12,6 +12,7 @@ import {
   totalOutlets,
   totalPartners,
   totalCountries,
+  uniquePartnerCount,
 } from "../src/data/store-network.ts";
 import { COUNTRY_MAPS } from "../src/data/countryMaps.ts";
 
@@ -38,6 +39,8 @@ test("the map redesign preserves the complete original distribution network in b
 
   assert.equal(cities.length, 23);
   assert.equal(totalPartners, 35);
+  // «Максат трейд» serves four cities: 35 partner rows, 32 distinct companies.
+  assert.equal(uniquePartnerCount, 32);
   assert.equal(totalCountries, 5);
   assert.equal(totalOutlets, 49385);
   assert.equal(totalPartners, cities.reduce((sum, city) => sum + city.partners.length, 0));

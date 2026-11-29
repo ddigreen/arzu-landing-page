@@ -25,8 +25,6 @@
 .arzu-hero__arrow--next:hover { transform: translate(3px, -50%); }
 .arzu-hero__arrow:focus-visible, .arzu-hero__dot:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
 .arzu-hero__pagination { position: absolute; bottom: max(24px, env(safe-area-inset-bottom)); left: 50%; z-index: 20; display: flex; align-items: center; gap: 10px; max-width: calc(100% - 32px); padding: 5px 12px; border: 1px solid hsl(var(--card) / .2); border-radius: 999px; background: hsl(var(--charcoal) / .38); color: hsl(var(--card)); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transform: translateX(-50%); }
-.arzu-hero__counter { display: inline-flex; align-items: baseline; gap: 5px; padding-left: 4px; font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.arzu-hero__counter > span { color: hsl(var(--card) / .5); font-size: 10px; }
 .arzu-hero__dots { display: flex; align-items: center; }
 .arzu-hero__dot { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; }
 .arzu-hero__dot-track { position: relative; display: block; width: 7px; height: 7px; overflow: hidden; border-radius: 10px; background: hsl(var(--card) / .5); transition: width .3s cubic-bezier(.2,.7,.2,1), height .3s, background-color .2s; }
@@ -61,7 +59,6 @@
   .arzu-hero__arrow--previous { left: 2px; }
   .arzu-hero__arrow--next { right: 2px; }
   .arzu-hero__pagination { gap: 3px; padding: 4px 8px; }
-  .arzu-hero__counter { display: none; }
 }
 @media (max-width: 480px) {
   .arzu-hero__pagination { gap: 2px; padding: 4px; }

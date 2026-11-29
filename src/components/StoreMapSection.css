@@ -144,8 +144,8 @@
   .arzu-network__place.is-selected .arzu-network__map-label { display: block; left: 0 !important; top: 14px !important; transform: translateX(-50%); text-align: center; width: max-content; max-width: 125px; font-size: 11px; }
   .arzu-network__place.is-selected.is-near-east .arzu-network__map-label { transform: translateX(-100%); text-align: right; }
   .arzu-network__place.is-selected.is-near-west .arzu-network__map-label { transform: none; text-align: left; }
-  .arzu-network__map-footer { margin-top: 4px; }
-  .arzu-network__map-footer > p { min-width: 0; }
+  .arzu-network__map-footer { margin-top: 4px; flex-direction: column; align-items: flex-start; gap: 10px; }
+  .arzu-network__map-footer > p { flex: none; min-width: 0; }
   .arzu-network__details { grid-template-columns: minmax(0, 1fr); padding: 24px 20px; gap: 28px; }
   .arzu-network__action { width: 100%; }
   .arzu-network__totals { gap: 10px 20px; }

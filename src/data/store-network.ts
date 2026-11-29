@@ -95,4 +95,7 @@ export const cityNamesKk: Record<string, string> = {
 
 export const totalOutlets = cities.reduce((s, c) => s + c.totalOutlets, 0);
 export const totalPartners = cities.reduce((s, c) => s + c.partners.length, 0);
+// The same company can serve several cities (e.g. «Максат трейд»), so the number
+// shown to visitors as "partners" counts distinct companies, not partner rows.
+export const uniquePartnerCount = new Set(cities.flatMap((c) => c.partners.map((p) => p.name))).size;
 export const totalCountries = new Set(cities.map((c) => c.country)).size;

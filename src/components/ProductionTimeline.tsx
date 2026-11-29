@@ -85,7 +85,11 @@ const ProductionTimeline = () => {
   const thresholdsRef = useRef([.05, .35, .65, .95]);
   const [activeStep, setActiveStep] = useState(-1);
   const [isComplete, setIsComplete] = useState(false);
-  const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start 80%", "end 20%"] });
+  // The fill tip follows a fixed reading line at 65% of the viewport height, so each
+  // stage — and the final checkmark — lights up while it is still clearly on screen.
+  // (The previous "start 80%"/"end 20%" range completed only when the checkmark was
+  // already up under the sticky header.)
+  const { scrollYProgress } = useScroll({ target: containerRef, offset: ["start 65%", "end 65%"] });
   const lineProgress = useSpring(scrollYProgress, { stiffness: 160, damping: 32, restDelta: .001 });
   const lineHeight = useTransform(lineProgress, [0, 1], ["0%", "100%"]);
   const syncActiveStep = useCallback((value: number) => {

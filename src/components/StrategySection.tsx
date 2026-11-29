@@ -1,6 +1,8 @@
 import { Lightbulb, TrendingUp, Monitor, Globe } from "lucide-react";
 import AnimatedCounter from "@/components/AnimatedCounter";
 import { useLocale } from "@/lib/locale";
+import { ruPlural } from "@/lib/plural";
+import { totalCountries, totalOutlets, uniquePartnerCount } from "@/data/store-network";
 
 const strategies = [
   {
@@ -33,15 +35,32 @@ const strategies = [
   },
 ];
 
+// Network figures come from the same partner list as the map (src/data/store-network.ts),
+// so the two sections can never contradict each other.
 const stats = [
-  { value: 20, suffix: "+", label: "Лет опыта", labelKk: "Жылдық тәжірибе" },
-  { value: 50, suffix: "+", label: "Продуктов", labelKk: "Өнім түрі" },
-  { value: 100, suffix: "+", label: "Партнёров", labelKk: "Серіктес" },
-  { value: 4, suffix: "", label: "Стандарта в профиле экспортёра", labelKk: "Экспорттаушы профиліндегі стандарт" },
+  { id: "years", value: 20, suffix: "+", label: () => "Лет опыта", labelKk: "Жылдық тәжірибе" },
+  {
+    id: "outlets", value: totalOutlets, suffix: "",
+    label: (n: number) => ruPlural(n, ["Точка в партнёрских сетях", "Точки в партнёрских сетях", "Точек в партнёрских сетях"]),
+    labelKk: "Серіктес желілеріндегі сауда нүктесі",
+  },
+  {
+    id: "partners", value: uniquePartnerCount, suffix: "",
+    label: (n: number) => ruPlural(n, ["Партнёр", "Партнёра", "Партнёров"]),
+    labelKk: "Серіктес",
+  },
+  {
+    id: "countries", value: totalCountries, suffix: "",
+    label: (n: number) => ruPlural(n, ["Страна", "Страны", "Стран"]),
+    labelKk: "Ел",
+  },
 ];
 
 const StrategySection = () => {
   const isKazakh = useLocale() === "kk";
+  // ru-RU grouping (49 385) is also the Kazakh convention; browsers without kk-KZ
+  // locale data would otherwise fall back to "49,385" and mismatch the prerendered HTML.
+  const format = (value: number) => value.toLocaleString("ru-RU");
   return (
     <section id="strategy" className="section-padding">
       <div className="container-wide">
@@ -87,13 +106,13 @@ const StrategySection = () => {
           <div className="grid grid-cols-2 gap-6">
             {stats.map((stat) => (
               <div
-                key={stat.label}
+                key={stat.id}
                 className="bg-card/10 backdrop-blur-sm rounded-2xl p-5 sm:p-8 shadow-soft text-center card-hover border border-card/20"
               >
                 <div className="text-4xl sm:text-5xl font-display font-bold text-primary mb-2">
-                  <AnimatedCounter end={stat.value} suffix={stat.suffix} />
+                  <AnimatedCounter end={stat.value} suffix={stat.suffix} format={format} />
                 </div>
-                <div className="text-card/80 break-words">{isKazakh ? stat.labelKk : stat.label}</div>
+                <div className="text-card/80 break-words">{isKazakh ? stat.labelKk : stat.label(stat.value)}</div>
               </div>
             ))}
           </div>
