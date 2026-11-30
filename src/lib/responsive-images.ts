@@ -2,6 +2,9 @@
 import image0_640 from "@/assets/optimized/hero-arzu-brand-640.webp";
 import image0_960 from "@/assets/optimized/hero-arzu-brand-960.webp";
 import image0_1362 from "@/assets/optimized/hero-arzu-brand-1362.webp";
+import image0m_480 from "@/assets/optimized/hero-arzu-brand-mobile-480.webp";
+import image0m_780 from "@/assets/optimized/hero-arzu-brand-mobile-780.webp";
+import image0m_941 from "@/assets/optimized/hero-arzu-brand-mobile-941.webp";
 import image1_640 from "@/assets/optimized/hero-beshbarmak-640.webp";
 import image1_960 from "@/assets/optimized/hero-beshbarmak-960.webp";
 import image1_1440 from "@/assets/optimized/hero-beshbarmak-1440.webp";
@@ -40,10 +43,6 @@ import image11_960 from "@/assets/optimized/product-premium-980-960.webp";
 import image12_320 from "@/assets/optimized/product-zhaima-3kg-320.webp";
 import image12_640 from "@/assets/optimized/product-zhaima-3kg-640.webp";
 import image12_960 from "@/assets/optimized/product-zhaima-3kg-960.webp";
-import image13_320 from "@/assets/optimized/product-spaghetti-320.webp";
-import image13_408 from "@/assets/optimized/product-spaghetti-408.webp";
-import image14_320 from "@/assets/optimized/product-astau18-320.webp";
-import image14_340 from "@/assets/optimized/product-astau18-340.webp";
 import image15_320 from "@/assets/optimized/product-sochni-300-320.webp";
 import image15_640 from "@/assets/optimized/product-sochni-300-640.webp";
 import image15_920 from "@/assets/optimized/product-sochni-300-920.webp";
@@ -95,6 +94,12 @@ import image30_694 from "@/assets/optimized/product-flour-premium-2kg-694.webp";
 import image31_320 from "@/assets/optimized/product-flour-first-2kg-320.webp";
 import image31_640 from "@/assets/optimized/product-flour-first-2kg-640.webp";
 import image31_696 from "@/assets/optimized/product-flour-first-2kg-696.webp";
+import image13_320 from "@/assets/optimized/product-astau-980-320.webp";
+import image13_640 from "@/assets/optimized/product-astau-980-640.webp";
+import image13_960 from "@/assets/optimized/product-astau-980-960.webp";
+import image14_320 from "@/assets/optimized/product-astau-1800-320.webp";
+import image14_640 from "@/assets/optimized/product-astau-1800-640.webp";
+import image14_930 from "@/assets/optimized/product-astau-1800-930.webp";
 
 type ImageSource = {
   width: number;
@@ -104,6 +109,7 @@ type ImageSource = {
 
 const images: Record<string, ImageSource> = {
   [image0_1362]: { width: 1362, height: 768, candidates: [{ width: 640, src: image0_640 }, { width: 960, src: image0_960 }, { width: 1362, src: image0_1362 }] },
+  [image0m_941]: { width: 941, height: 1672, candidates: [{ width: 480, src: image0m_480 }, { width: 780, src: image0m_780 }, { width: 941, src: image0m_941 }] },
   [image1_1920]: { width: 1920, height: 1047, candidates: [{ width: 640, src: image1_640 }, { width: 960, src: image1_960 }, { width: 1440, src: image1_1440 }, { width: 1920, src: image1_1920 }] },
   [image2_1920]: { width: 1920, height: 1080, candidates: [{ width: 640, src: image2_640 }, { width: 960, src: image2_960 }, { width: 1440, src: image2_1440 }, { width: 1920, src: image2_1920 }] },
   [image3_1920]: { width: 1920, height: 1080, candidates: [{ width: 640, src: image3_640 }, { width: 960, src: image3_960 }, { width: 1440, src: image3_1440 }, { width: 1920, src: image3_1920 }] },
@@ -116,8 +122,8 @@ const images: Record<string, ImageSource> = {
   [image10_960]: { width: 1400, height: 1041, candidates: [{ width: 320, src: image10_320 }, { width: 640, src: image10_640 }, { width: 960, src: image10_960 }] },
   [image11_960]: { width: 1400, height: 740, candidates: [{ width: 320, src: image11_320 }, { width: 640, src: image11_640 }, { width: 960, src: image11_960 }] },
   [image12_960]: { width: 985, height: 1074, candidates: [{ width: 320, src: image12_320 }, { width: 640, src: image12_640 }, { width: 960, src: image12_960 }] },
-  [image13_408]: { width: 408, height: 194, candidates: [{ width: 320, src: image13_320 }, { width: 408, src: image13_408 }] },
-  [image14_340]: { width: 340, height: 166, candidates: [{ width: 320, src: image14_320 }, { width: 340, src: image14_340 }] },
+  [image13_960]: { width: 976, height: 410, candidates: [{ width: 320, src: image13_320 }, { width: 640, src: image13_640 }, { width: 960, src: image13_960 }] },
+  [image14_930]: { width: 930, height: 441, candidates: [{ width: 320, src: image14_320 }, { width: 640, src: image14_640 }, { width: 930, src: image14_930 }] },
   [image15_920]: { width: 920, height: 1398, candidates: [{ width: 320, src: image15_320 }, { width: 640, src: image15_640 }, { width: 920, src: image15_920 }] },
   [image16_811]: { width: 811, height: 1357, candidates: [{ width: 320, src: image16_320 }, { width: 640, src: image16_640 }, { width: 811, src: image16_811 }] },
   [image17_893]: { width: 893, height: 1342, candidates: [{ width: 320, src: image17_320 }, { width: 640, src: image17_640 }, { width: 893, src: image17_893 }] },

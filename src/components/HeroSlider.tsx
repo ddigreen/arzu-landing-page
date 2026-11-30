@@ -4,6 +4,7 @@ import sliderWheat from "@/assets/optimized/slider-wheat-1920.webp";
 import sliderFactory from "@/assets/optimized/slider-factory-1920.webp";
 import heroBeshbarmak from "@/assets/optimized/hero-beshbarmak-1920.webp";
 import heroArzuBrand from "@/assets/optimized/hero-arzu-brand-1362.webp";
+import heroArzuBrandMobile from "@/assets/optimized/hero-arzu-brand-mobile-941.webp";
 import { getCoverImageSizes, getResponsiveImage } from "@/lib/responsive-images";
 import { useLocale } from "@/lib/locale";
 import "./HeroSlider.css";
@@ -210,53 +211,58 @@ const HeroSlider = () => {
           }`}
         >
           <div className={`absolute inset-0${slide.hideText ? " arzu-hero__layer--brand" : ""}`}>
-            {slide.hideText && (
+            {(index === currentSlide || loadedSlides.includes(index)) && slide.hideText && (
+              // Art direction: phones get the portrait signboard, wider screens the landscape
+              // one. <picture> lets each device download only the version it shows.
+              <picture key={index === currentSlide ? `active-${cycle}` : `resting-${index}`}>
+                <source
+                  media="(max-width: 767px)"
+                  srcSet={getResponsiveImage(heroArzuBrandMobile).srcSet}
+                  sizes="100vw"
+                  width={getResponsiveImage(heroArzuBrandMobile).width}
+                  height={getResponsiveImage(heroArzuBrandMobile).height}
+                />
+                <img
+                  {...getResponsiveImage(slide.image)}
+                  sizes={getCoverImageSizes(slide.image)}
+                  alt={copy.imageAlt}
+                  className="arzu-hero__brand relative w-full h-full object-cover object-top md:object-center"
+                  data-active={index === currentSlide}
+                  loading={index === currentSlide ? "eager" : "lazy"}
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </picture>
+            )}
+            {(index === currentSlide || loadedSlides.includes(index)) && !slide.hideText && (
               <img
                 {...getResponsiveImage(slide.image)}
-                sizes="200px"
+                sizes={getCoverImageSizes(slide.image)}
                 alt=""
-                aria-hidden="true"
-                className="arzu-hero__brand-backdrop absolute inset-0 w-full h-full object-cover scale-110 blur-xl md:hidden"
-                loading="lazy"
-                decoding="async"
-              />
-            )}
-            {(index === currentSlide || loadedSlides.includes(index)) && (
-              <img
-                {...getResponsiveImage(slide.image)}
-                sizes={slide.hideText ? `(max-width: 767px) 200px, ${getCoverImageSizes(slide.image)}` : getCoverImageSizes(slide.image)}
-                alt={slide.hideText ? copy.imageAlt : ""}
                 key={index === currentSlide ? `active-${cycle}` : `resting-${index}`}
-                className={`relative w-full h-full object-center ${slide.hideText ? "arzu-hero__brand object-contain md:object-cover" : "arzu-hero__photo object-cover"}`}
+                className="arzu-hero__photo relative w-full h-full object-center object-cover"
                 data-active={index === currentSlide}
-                style={slide.hideText ? undefined : { animationPlayState: isRunning ? "running" : "paused" }}
+                style={{ animationPlayState: isRunning ? "running" : "paused" }}
                 loading={index === currentSlide ? "eager" : "lazy"}
-                fetchPriority={index === 0 ? "high" : "auto"}
+                fetchPriority="auto"
                 decoding="async"
               />
             )}
-            {/* Same darkening as the photo slides; on desktop the brand slide stays a clean image. */}
-            <div className={`absolute inset-0 bg-gradient-to-b from-charcoal/70 via-charcoal/50 to-charcoal/80${slide.hideText ? " md:hidden" : ""}`} />
+            {/* Photo slides are darkened evenly; the phone brand slide keeps the signboard bright
+                and only darkens the table below it, where the text sits. Desktop: clean image. */}
+            <div className={`absolute inset-0 bg-gradient-to-b ${slide.hideText ? "from-charcoal/0 via-charcoal/10 to-charcoal/75 md:hidden" : "from-charcoal/70 via-charcoal/50 to-charcoal/80"}`} />
           </div>
 
-          {/* Phones: the wide signboard cannot fill a portrait screen, so the brand slide
-              uses the same template as the photo slides, with the signboard as its title. */}
+          {/* Phones: the signboard in the photo is the title; badge, text and actions sit on
+              the dark table below it, in the same style as the photo slides. */}
           {index === currentSlide && slide.hideText && (
-            <div className="arzu-hero__content relative z-10 h-full flex items-center justify-center md:hidden">
+            <div className="arzu-hero__content arzu-hero__content--brand relative z-10 h-full flex items-center justify-center md:hidden">
               <div className="container-wide text-center text-card">
                 <div key={cycle} className="arzu-hero__copy max-w-4xl mx-auto">
                   <div className="arzu-hero__badge inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/20 backdrop-blur-sm border border-primary/30">
                     <span className="arzu-hero__badge-dot w-2 h-2 rounded-full bg-primary" />
                     <span className="text-sm font-medium text-primary">{copy.since}</span>
                   </div>
-                  <img
-                    {...getResponsiveImage(slide.image)}
-                    sizes="200px"
-                    alt={copy.imageAlt}
-                    className="arzu-hero__emblem"
-                    loading="lazy"
-                    decoding="async"
-                  />
                   <p className="arzu-hero__description text-card/80 max-w-2xl mx-auto font-light">
                     {copy.brandLead}
                   </p>

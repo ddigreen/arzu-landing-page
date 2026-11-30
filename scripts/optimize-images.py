@@ -17,6 +17,8 @@ OUTPUT.mkdir(exist_ok=True)
 
 SOURCES = {
     "hero-arzu-brand.png": (640, 960, 1362),
+    # Portrait version of the signboard for phones (art-directed via <picture>).
+    "hero-arzu-brand-mobile.webp": (480, 780, 941),
     "hero-beshbarmak.png": (640, 960, 1440, 1920),
     "slider-wheat.jpg": (640, 960, 1440, 1920),
     "slider-factory.jpg": (640, 960, 1440, 1920),
@@ -31,8 +33,8 @@ SOURCES = {
     "product-classic-900.webp": (320, 640, 960),
     "product-premium-980.webp": (320, 640, 960),
     "product-zhaima-3kg.webp": (320, 640, 960),
-    "product-spaghetti.jpg": (320, 640, 960),
-    "product-astau18.jpg": (320, 640, 960),
+    "product-astau-980.webp": (320, 640, 960),
+    "product-astau-1800.webp": (320, 640, 960),
     "product-sochni-300.webp": (320, 640, 960),
     "product-sochni-tomato-300.webp": (320, 640, 960),
     "product-lagman-300.webp": (320, 640, 960),
