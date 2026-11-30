@@ -126,7 +126,9 @@ export function getCoverImageSizes(src: string) {
 """
 (ROOT / "src" / "lib" / "responsive-images.ts").write_text(module)
 
-with Image.open(ROOT / "public" / "og-image.png") as original:
+# Social preview, brand image and icons come from the signboard used on the site.
+# (The former public/og-image.png carried a different, misspelled slogan.)
+with Image.open(ASSETS / "hero-arzu-brand.png") as original:
     brand = ImageOps.exif_transpose(original).convert("RGB")
 ImageOps.fit(brand, (1200, 630), Image.Resampling.LANCZOS).save(
     ROOT / "public" / "social-preview.jpg", quality=84, optimize=True, progressive=True
